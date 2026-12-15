@@ -162,6 +162,28 @@ main{max-width:1320px;margin:0 auto;padding:16px max(16px,2vw) 40px}
 .intro.out{opacity:0;pointer-events:none}
 
 .lcol{display:flex;flex-direction:column;gap:12px}
+#tray{position:relative}
+@media(min-width:1200px){
+ header{padding:8px 20px;gap:8px 20px}
+ h1{font-size:26px}h1 small{display:none}
+ nav button{min-height:40px;padding:8px 12px}
+ main{max-width:none;padding:12px 16px 16px}
+ #ws{grid-template-columns:214px minmax(0,1fr) clamp(360px,24vw,460px);grid-template-areas:"tools bench side";gap:14px;align-items:start}
+ #tray{grid-area:tools;grid-column:auto;display:grid;grid-template-columns:repeat(2,96px);gap:8px;align-content:start;overflow-x:hidden;overflow-y:auto;position:sticky;top:12px;max-height:calc(100vh - 24px);padding:2px 4px 8px 2px;scroll-snap-type:y proximity}
+ .tool{width:auto}
+ .lcol{grid-area:bench}
+ .side{grid-area:side;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;padding-right:4px}
+ .bench{height:calc(100vh - var(--hh,64px) - 28px);min-height:560px}
+ .bench>svg{width:100%;height:100%}
+}
+@media(min-width:1560px){
+ .lcol{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;align-items:start}
+ .ptray{height:calc(100vh - var(--hh,64px) - 28px);min-height:560px;overflow-y:auto;box-sizing:border-box}
+ .ptray .row{flex-direction:column;align-items:flex-start;gap:4px}
+ .wells{grid-template-columns:1fr}
+}
+:fullscreen{background:var(--bg)}
+
 .ptray{background:linear-gradient(#20262b,#171c20);padding:12px}
 .wells{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
 .well{background:radial-gradient(ellipse at 50% 30%,#0b0e10,#1a2024);border-radius:18px;box-shadow:inset 0 4px 12px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.06);padding:8px 8px 10px;min-height:96px}
@@ -184,7 +206,7 @@ main{max-width:1320px;margin:0 auto;padding:16px max(16px,2vw) 40px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" id="defs"></svg>
 <header>
   <h1>Watchmaker's bench<small>Service vintage mechanical watches, or design your own</small></h1>
-  <nav aria-label="Mode"><button id="tWs" aria-current="page">Workshop</button><button id="tBd">Watch builder</button><button id="flipH">Flip watch</button><button id="resetH">Reset</button></nav>
+  <nav aria-label="Mode"><button id="tWs" aria-current="page">Workshop</button><button id="tBd">Watch builder</button><button id="flipH">Flip watch</button><button id="resetH">Reset</button><button id="fsH" aria-pressed="false">Full screen</button></nav>
   <div class="stats"><div>Jobs done<b id="stJobs">0</b></div><div>Earned<b id="stEarn">$0</b></div></div>
 </header>
 <main>
@@ -700,7 +722,7 @@ sv.addEventListener('pointerleave',()=>tip.style.display='none');
 const HK=['lp','sd08','sd10','sd12','sd14','tw2','tw5','oi','bl','hl'];const KEYN=k=>k===9?'0':String(k+1);
 $('#tray').innerHTML=TOOLS.map(([id,n,ic])=>`<button class="tool" data-t="${id}" aria-pressed="false" title="${n}${HK.includes(id)?' (key '+KEYN(HK.indexOf(id))+')':''}">${HK.includes(id)?`<span class="kb">${KEYN(HK.indexOf(id))}</span>`:''}<svg viewBox="0 0 64 64">${ic}</svg>${n}</button>`).join('');
 const ICON=id=>`<svg viewBox="0 0 64 64">${(TOOLS.find(t=>t[0]===id)||[])[2]||''}</svg>`;
-function pickTool(id,force){S.tool=!force&&S.tool===id?null:id;if(S.tool){S.recent=[S.tool,...(S.recent||[]).filter(x=>x!==S.tool)].slice(0,4)}say(S.tool?`Picked up: ${TOOL[S.tool]}. Now tap a part.`:'Tool put down.');render();const b=S.tool&&document.querySelector(`.tool[data-t="${S.tool}"]`),tr=$('#tray');if(b)tr.scrollTo({left:b.offsetLeft-tr.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})}
+function pickTool(id,force){S.tool=!force&&S.tool===id?null:id;if(S.tool){S.recent=[S.tool,...(S.recent||[]).filter(x=>x!==S.tool)].slice(0,4)}say(S.tool?`Picked up: ${TOOL[S.tool]}. Now tap a part.`:'Tool put down.');render();const b=S.tool&&document.querySelector(`.tool[data-t="${S.tool}"]`),tr=$('#tray');if(b)tr.scrollTo({left:b.offsetLeft-tr.clientWidth/2+b.offsetWidth/2,top:b.offsetTop-tr.clientHeight/2+b.offsetHeight/2,behavior:'smooth'})}
 $('#tray').addEventListener('click',e=>{const b=e.target.closest('.tool');if(b)pickTool(b.dataset.t)});
 $('#recent').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)pickTool(b.dataset.r,true)});
 document.addEventListener('keydown',e=>{if(mode!=='ws'||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(document.activeElement.tagName)||$('#ask').classList.contains('on'))return;if(e.key==='Escape'){closeRad();return}const k=e.key==='0'?9:/^[1-9]$/.test(e.key)?+e.key-1:-1;if(k<0)return;e.preventDefault();pickTool(HK[k],true)});
@@ -719,6 +741,11 @@ $('#flipH').onclick=()=>{setMode('ws');if(ov.classList.contains('on')&&!S.starte
  $('#bench').addEventListener('wheel',wheel,{passive:false});$('#tray').addEventListener('wheel',wheel,{passive:false})}
 $('#boardB').onclick=()=>openOv('board');
 $('#resetH').onclick=()=>{setMode('ws');$('#resetB').click()};
+{const hd=document.querySelector('header'),setH=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');setH();new ResizeObserver(setH).observe(hd);
+const fb=$('#fsH'),fsSync=()=>{const on=!!document.fullscreenElement;fb.textContent=on?'Exit full screen':'Full screen';fb.setAttribute('aria-pressed',on)};
+if(!document.fullscreenEnabled)fb.hidden=true;
+fb.onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){say('Full screen isn’t allowed here. Try F11 in your browser.','warn')}};
+document.addEventListener('fullscreenchange',fsSync)}
 $('#resetB').onclick=()=>{cancelAnimationFrame(raf);ov.classList.add('on');ov.innerHTML=`<h3>Reset the game?</h3><p>This clears the job in progress, your earnings, jobs done and unlocked levels. Watches saved in the builder stay.</p><div class="row"><button class="btn pri" id="rsYes">Reset everything</button><button class="btn" id="rsJob">Restart this job only</button><button class="btn" id="rsIntro">Replay the intro</button><button class="btn" id="rsNo">Cancel</button></div>`;
  ov.onclick=e=>{const id=e.target.id;if(!['rsYes','rsJob','rsNo','rsIntro'].includes(id))return;ov.onclick=null;closeOv();if(id==='rsIntro')startIntro();
   if(id==='rsYes'){try{localStorage.removeItem('wb-stats');localStorage.removeItem('wb-job')}catch(x){}showStats();S=fresh(0);render();openOv('board')}
