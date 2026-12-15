@@ -183,9 +183,15 @@ main{max-width:1320px;margin:0 auto;padding:16px max(16px,2vw) 40px}
  .tool svg{flex:none;width:max(22px,min(52px,calc(var(--tr) - 46px)));height:max(22px,min(52px,calc(var(--tr) - 46px)))}
  .tool .kb{font-size:10px;top:2px;left:5px}
  .lcol{grid-area:bench}
- .side{grid-area:side;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;padding-right:4px}
+ .side{grid-area:side;position:sticky;top:12px;max-height:calc(100vh - var(--hh,64px) - 28px);overflow-y:auto;padding-right:4px}
  .bench{height:calc(100vh - var(--hh,64px) - 28px);min-height:560px}
  .bench>svg{width:100%;height:100%}
+}
+@media(min-width:1200px) and (max-width:1559.98px){
+ .bench{height:calc(100vh - var(--hh,64px) - 28px - 196px);min-height:420px}
+ .ptray{height:184px;box-sizing:border-box;display:flex;flex-direction:column;padding:10px 12px}
+ .ptray .wells{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(150px,1fr);overflow-x:auto;overflow-y:auto;margin-top:8px}
+ .ptray .well{min-height:0}
 }
 @media(min-width:1560px){
  .lcol{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;align-items:start}
