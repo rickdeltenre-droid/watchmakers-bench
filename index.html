@@ -399,22 +399,40 @@ let flipping=false;
 function flipAnim(apply){const sv=$('#sv');if(flipping)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){apply();return}
  flipping=true;SFX.play('place');const v0=view(),cased=v0==='front'||v0==='caseback',c=JOB(),M=METAL[c.metal],ag=cased?caseAge():0;
  const old=sv.innerHTML;let ok=true;try{apply()}catch(e){ok=false}const nw=sv.innerHTML;if(!ok){flipping=false;return}
- const R=cased?(c.stop?262:262):236,T=cased?96:34,fill=cased?M.g:'url(#perl)',edge=cased?M.d:'#7d848a';
- const o=document.createElementNS('http://www.w3.org/2000/svg','svg');o.setAttribute('viewBox',sv.getAttribute('viewBox')||'0 0 600 600');o.id='sideSv';o.style.overflow='visible';
- o.innerHTML=`<ellipse id="fsh" cx="300" cy="575" rx="250" ry="14" fill="#000" opacity=".25"/><g id="fb">${nw}</g><g id="ff">${old}</g><g id="fband"><rect id="fbr" y="${300-R}" height="${2*R}" rx="30" fill="${fill}" stroke="${edge}" stroke-width="2"/><rect id="fbs" y="${300-R+10}" height="${2*R-20}" rx="26" fill="url(#shine)" opacity=".35"/>${ag?`<rect id="fbg" y="${300-R}" height="${2*R}" rx="30" fill="url(#tC)" opacity="${PK(ag)}"/>`:''}${cased&&!c.stop?`<g id="fcr"><rect x="-12" y="-26" width="24" height="52" rx="7" fill="${fill}" stroke="${edge}" stroke-width="2"/>${[0,1,2,3,4,5].map(k=>`<line x1="-10" y1="${-20+k*8}" x2="10" y2="${-20+k*8}" stroke="${edge}" stroke-width="1.2"/>`).join('')}</g>`:''}</g>`;
- o.querySelectorAll('[id]').forEach(e=>{if(!['fsh','fb','fband','fbr','fbs','fbg','fcr','ff'].includes(e.id))e.removeAttribute('id')});
- sv.after(o);sv.style.visibility='hidden';const q=x=>o.querySelector('#'+x),ff=q('ff'),fb=q('fb'),br=q('fbr'),bs=q('fbs'),bg=q('fbg'),cr=q('fcr'),sh=q('fsh');
- const D=2600,t0=performance.now(),E=x=>{const e=x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;return e+.55*Math.sin(2*Math.PI*e)/(2*Math.PI)};
- const step=now=>{const p=Math.min(1,(now-t0)/D),th=Math.PI*Math.min(1,Math.max(0,E(p))),C=Math.cos(th),Sn=Math.sin(th),lift=1-.06*Sn,half=T/2*Sn;
-  const face=(g,x,sc)=>g.setAttribute('transform',`translate(${x.toFixed(2)} 300) scale(${sc.toFixed(4)} ${lift.toFixed(4)}) translate(-300 -300)`);
-  // the front face swings away on the left, the back swings in; the case band shows between them
-  const fx=300-half,bx=300+half;
-  if(C>=0){face(ff,fx,Math.max(C,.0001));ff.style.display='';fb.style.display='none'}else{face(fb,bx,Math.max(-C,.0001));fb.style.display='';ff.style.display='none'}
-  const bc=300+R*C,bw=Math.max(.01,T*Sn);
-  [br,bs,bg].forEach(e=>{if(!e)return;e.setAttribute('x',(bc-bw/2).toFixed(2));e.setAttribute('width',bw.toFixed(2));e.setAttribute('transform',`translate(0 300) scale(1 ${lift.toFixed(4)}) translate(0 -300)`)});
-  if(cr){cr.setAttribute('transform',`translate(${(bc+(C>=0?1:-1)*0).toFixed(2)} 300) scale(${Math.max(.05,Sn).toFixed(3)} ${lift.toFixed(3)})`);cr.style.display=Sn>.15?'':'none'}
-  sh.setAttribute('rx',(250*(.55+.45*Math.abs(C))).toFixed(1));
-  if(p<1)requestAnimationFrame(step);else{o.remove();sv.style.visibility='';flipping=false}};
+ const host=sv.parentElement,hr=host.getBoundingClientRect(),r=sv.getBoundingClientRect(),sz=Math.min(r.width,r.height),k=sz/600;
+ const R=(cased?262:236)*k,T=(cased?72:34)*k,pk=c.stop,base=cased?M.m:'#a9b0b6',dk=cased?M.d:'#6c7378',lt=cased?'#fff8e8':'#eef2f4';
+ const gr=ag?`linear-gradient(rgba(52,38,18,${(.12+.55*PK(ag)).toFixed(2)}),rgba(52,38,18,${(.12+.55*PK(ag)).toFixed(2)})),`:'';
+ const st=document.createElement('div');st.id='w3d';st.style.cssText=`position:absolute;left:${r.left-hr.left+(r.width-sz)/2}px;top:${r.top-hr.top+(r.height-sz)/2}px;width:${sz}px;height:${sz}px;perspective:${Math.round(sz*3.2)}px;pointer-events:none;z-index:3`;
+ const strip=h=>h.replace(/\sid="[^"]*"/g,'');
+ const box=(w,h,tf,bg,extra='')=>`<div style="position:absolute;left:${(sz-w)/2}px;top:${(sz-h)/2}px;width:${w}px;height:${h}px;transform:${tf};background:${bg};backface-visibility:hidden;${extra}"></div>`;
+ let h=`<div class="sh3" style="position:absolute;left:50%;top:94%;width:${sz*.8}px;height:${sz*.06}px;margin-left:${-sz*.4}px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent)"></div><div class="o3" style="position:absolute;inset:0;transform-style:preserve-3d">`;
+ const face=(html,tf)=>`<div class="fc" style="position:absolute;inset:0;transform:${tf};backface-visibility:hidden"><svg viewBox="0 0 600 600" width="${sz}" height="${sz}" style="display:block;overflow:visible">${strip(html)}</svg><div class="fd" style="position:absolute;left:${sz/2-R}px;top:${sz/2-R}px;width:${2*R}px;height:${2*R}px;border-radius:50%;background:#000;opacity:0"></div></div>`;
+ h+=face(old,`translateZ(${T/2}px)`)+face(nw,`rotateY(180deg) translateZ(${T/2}px)`);
+ // case band: a ring of thin facets around the edge
+ const N=72,sw=2*Math.PI*R/N+1.2,band=gr+`linear-gradient(to bottom,${dk} 0%,${base} 14%,${lt} 38%,${base} 60%,${dk} 100%)`;
+ for(let i=0;i<N;i++){const a=i*360/N;h+=box(sw,T,`rotateZ(${a}deg) translateY(${-R}px) rotateX(90deg)`,band,'').replace('<div ',`<div class="bd" data-a="${a}" `)}
+ // lugs: solid side walls between the front and back drawings
+ if(cased&&!pk){[-1,1].forEach(sx=>[-1,1].forEach(sy=>{const lw=gr+`linear-gradient(to right,${dk},${base} 30%,${lt} 50%,${base} 70%,${dk})`;
+  h+=box(T,95*k,`translate(${sx*150*k}px,${sy*252.5*k}px) rotateY(90deg)`,lw).replace('<div ','<div class="lg" ')+box(T,95*k,`translate(${sx*107*k}px,${sy*257*k}px) rotateY(-90deg)`,lw).replace('<div ','<div class="lg" ')+box(40*k,T,`translate(${sx*130*k}px,${sy*300*k}px) rotateX(90deg)`,lw).replace('<div ','<div class="lg" ')}))}
+ // crown: a knurled cylinder on the case side (top for a pocket stopwatch)
+ if(cased){const cr=(pk?24:27)*k,cl=(pk?26:32)*k,n=18,cw=2*Math.PI*cr/n+1;let g='';for(let i=0;i<n;i++){const a=i*360/n;g+=box(cl,cw,`translateX(${R+cl/2-2*k}px) rotateX(${a}deg) translateZ(${cr}px)`,gr+`repeating-linear-gradient(to right,${dk} 0 ${1.2*k}px,${lt} ${1.2*k}px ${3*k}px,${base} ${3*k}px ${5*k}px)`).replace('<div ',`<div class="cn" data-a="${a}" `)}
+  g+=box(2*cr,2*cr,`translateX(${R+cl-2*k}px) rotateY(90deg)`,`radial-gradient(circle at 40% 40%,${lt},${base} 55%,${dk})`,'border-radius:50%');
+  g+=box(2*cr*.55,2*cr*.55,`translateX(${R+2*k}px) rotateY(90deg)`,dk,'border-radius:50%');
+  h+=`<div style="position:absolute;inset:0;transform-style:preserve-3d;transform:rotateZ(${pk?-90:0}deg)">${g}</div>`}
+ h+='</div>';st.innerHTML=h;host.appendChild(st);sv.style.visibility='hidden';
+ const o3=st.querySelector('.o3'),fcs=[...st.querySelectorAll('.fd')],bds=[...st.querySelectorAll('.bd')].map(e=>[e,+e.dataset.a*Math.PI/180]),cns=[...st.querySelectorAll('.cn')].map(e=>[e,+e.dataset.a*Math.PI/180]),lgs=[...st.querySelectorAll('.lg')],sh=st.querySelector('.sh3');
+ const D=2800,t0=performance.now(),E=x=>{const e=x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;return e+.55*Math.sin(2*Math.PI*e)/(2*Math.PI)};
+ const L=[-.35,-.55,.76];// light from upper left, toward the viewer
+ const step=now=>{const p=Math.min(1,(now-t0)/D),th=Math.PI*Math.min(1,Math.max(0,E(p))),C=Math.cos(th),Sn=Math.sin(th),tilt=14*Sn,tr=tilt*Math.PI/180;
+  o3.style.transform=`translateZ(${-T/2}px) rotateX(${-tilt}deg) rotateY(${th}rad) scale(${1-.04*Sn})`;
+  // world normal of a band facet at angle a (object normal (sin a,-cos a,0)), after rotateY(th) then rotateX(-tilt)
+  const lit=(nx,ny,nz)=>{const x1=nx*C+nz*Math.sin(th),z1=-nx*Math.sin(th)+nz*C,y2=ny*Math.cos(tr)+z1*Math.sin(tr),z2=-ny*Math.sin(tr)+z1*Math.cos(tr);const d=Math.max(0,x1*L[0]+y2*L[1]+z2*L[2]);return .38+.9*d+(d>.9?.5*(d-.9)*10:0)};
+  for(const[e,a]of bds)e.style.filter=`brightness(${lit(Math.sin(a),-Math.cos(a),0).toFixed(2)})`;
+  for(const[e,a]of cns){const ny=-Math.sin(a),nz=Math.cos(a);e.style.filter=`brightness(${lit(pk?ny:0,pk?0:ny,nz).toFixed(2)})`}
+  const lgb=lit(1,0,0);lgs.forEach(e=>e.style.filter=`brightness(${lgb.toFixed(2)})`);
+  fcs[0].style.opacity=(.5*(1-Math.max(0,C))).toFixed(2);fcs[1].style.opacity=(.5*(1-Math.max(0,-C))).toFixed(2);
+  sh.style.transform=`scaleX(${(.45+.55*Math.abs(C)).toFixed(3)})`;
+  if(p<1)requestAnimationFrame(step);else{st.remove();sv.style.visibility='';flipping=false}};
  requestAnimationFrame(step)}
 
 const UPG=[
