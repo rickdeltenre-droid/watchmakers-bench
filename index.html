@@ -930,7 +930,7 @@ $('#tWs').onclick=()=>setMode('ws');$('#tBd').onclick=()=>setMode('bd');
 addEventListener('hashchange',()=>setMode(location.hash==='#builder'?'bd':'ws'));
 
 function start(d){$('#defs').innerHTML=DEFS+TEX.defs;if(!(d&&d.S))startIntro();S=d&&d.S?d.S:(()=>{try{const j=JSON.parse(localStorage.getItem('wb-job'));if(j&&j.parts&&j.reg)return {...j,tool:null}}catch(e){}return null})()||fresh();
- STEPS=makeSteps(JJ());if(S.clean===undefined)S.clean=S.i>STEPS.findIndex(x=>x.panel==='clean');B=d&&d.B?d.B:freshB();showStats();render();{const J=JJ();$('#jobT').textContent='Job: '+J.t;$('#jobD').textContent=`${J.mv}, ${J.bph.toLocaleString()} beats per hour. Level ${J.lvl}. ${J.client}: “${J.note}”`}if(!S.started)openOv('board');setMode(location.hash==='#builder'?'bd':'ws');
+ STEPS=makeSteps(JJ());{let g=0;for(;g<20;g++){const x=STEPS[S.i];if(!x||x.type!=='work')break;const skip=(x.a==='add'&&x.k.every(k=>has(k)))||(x.a==='rm'&&x.k.every(k=>!has(k)))||(x.title==='Clean up the dial'&&S.dialClean);if(!skip)break;S.i++;S.done=[]}}if(S.clean===undefined)S.clean=S.i>STEPS.findIndex(x=>x.panel==='clean');B=d&&d.B?d.B:freshB();showStats();render();{const J=JJ();$('#jobT').textContent='Job: '+J.t;$('#jobD').textContent=`${J.mv}, ${J.bph.toLocaleString()} beats per hour. Level ${J.lvl}. ${J.client}: “${J.note}”`}if(!S.started)openOv('board');setMode(location.hash==='#builder'?'bd':'ws');
  const st=STEPS[S.i];if(S.started&&st&&st.type==='work'&&st.after&&S.done.length===st.k.length&&(S.i===1||st.t[0]==='tg'))openOv(S.i===1?'intake':'reg');
  requestAnimationFrame(tickB)}
 
