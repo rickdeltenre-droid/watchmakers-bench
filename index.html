@@ -164,6 +164,12 @@ main{max-width:1320px;margin:0 auto;padding:16px max(16px,2vw) 40px}
 .lcol{display:flex;flex-direction:column;gap:12px}
 #sideSv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .strapc{font:inherit;color:inherit;text-align:left;cursor:pointer}.strapc:hover{border-color:var(--ac)}.strapc svg{height:150px}
+.reel{position:fixed;inset:0;z-index:60;background:#0b0f12;display:grid;place-items:center;transition:opacity .4s}
+.reel.out{opacity:0}.reel svg{width:min(92vw,86vh);height:min(92vw,86vh)}
+.rcap{position:absolute;left:0;right:0;bottom:9vh;text-align:center;font:600 clamp(18px,2.4vw,28px)/1.3 'Cormorant Garamond',serif;color:#f6ead2;letter-spacing:.02em;text-shadow:0 2px 12px #000;opacity:0}
+.rcap.in{animation:rcap .6s ease forwards}@keyframes rcap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rbar{position:absolute;left:10%;right:10%;bottom:5vh;height:3px;background:rgba(255,255,255,.15);border-radius:3px}.rbar i{display:block;height:100%;width:0;background:#e8c070;border-radius:3px}
+.rbtn{position:absolute;right:20px;top:18px}
 .toast{position:fixed;left:50%;top:calc(80px + var(--tn,0) * 58px);pointer-events:none;transform:translate(-50%,-30px);opacity:0;background:#2a2112;border:1px solid #e8c070;color:#f6ead2;padding:12px 18px;border-radius:12px;font-weight:700;z-index:99;transition:.35s;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .toast.on{transform:translate(-50%,0);opacity:1}
 .ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
@@ -339,6 +345,35 @@ const TEX=(()=>{let defs='';
  make('tV',(u,v,L)=>{const m=cl((fbm(nB,u/30+4,v/30+6)-.55)*4.5);if(m>0)L.push([72,138,104,m*.8]);if(m>.5)L.push([150,196,170,(m-.5)*.6])});
  return {get defs(){return defs}}})();
 const PK=a=>[0,.78,.9,1][a]||0;
+// ---- 10-second restoration reel
+const REEL_IDS=['center','third','fourth','escape','barrel','tb','tb1','tb2','bb','bb1','bb2','bb3','click','ratchet','rs','crown','cws','pfork','pb','pb1','pb2','balance','cock','cks'];
+function reel(g){const c=JOB(),J=JJ(),a=J.age,t=S.time||[10,10,0],keepAGE=AGE;
+ const front0=caseSvg(c,{age:a})+dialSvg(c,{patina:true,age:a,grime:PK(a)})+handsSvg(c,...t,{tarn:a>=1})+crystalSvg(true,a);
+ const front1=strapSvg(c.stop?'':S.strap)+caseSvg(c,{age:0})+dialSvg(c,{patina:false,age:S.dialClean?Math.max(0,Math.min(1,a-1)):a})+handsSvg(c,...t,{run:true})+crystalSvg(false,0);
+ const ids=REEL_IDS.filter(id=>DRAW[id]);const movOf=age=>{AGE=age;let pl='',parts=[];try{pl=plate('train');parts=ids.map(id=>{let d='';try{d=DRAW[id]()}catch(e){}return [id,d]})}finally{AGE=keepAGE}return {pl,parts}};
+ const D=movOf(a),C=movOf(0);const dir=id=>{const P_=PART[id];let dx=P_[1]-300,dy=P_[2]-300;const L=Math.hypot(dx,dy)||1;if(L<5){dx=(id.length%2?1:-1)*.7;dy=-.7}return [dx/(L||1),dy/(L||1),(id.charCodeAt(0)%7-3)*6]};
+ const grp=(m,cls)=>`<g class="${cls}">${m.pl.replace('class="p" data-id="mov"','')}${m.parts.map(([id,d])=>`<g data-r="${id}">${d}</g>`).join('')}</g>`;
+ let bub='';for(let i=0;i<40;i++)bub+=`<circle cx="${60+((i*137)%480)}" cy="${620+((i*53)%200)}" r="${3+(i%5)*2}" fill="none" stroke="#cfe9ff" stroke-width="1.5" opacity=".7" data-b="${i}"/>`;
+ const el=document.createElement('div');el.className='reel';el.innerHTML=`<svg viewBox="0 0 600 600" aria-label="Restoration reel" style="overflow:visible"><g id="rCam"><g id="rF0">${front0}</g><g id="rMD" opacity="0">${grp(D,'')}</g><g id="rMC" opacity="0">${grp(C,'')}</g><g id="rB" opacity="0"><rect x="-200" y="-200" width="1000" height="1000" fill="#7bb6d9" opacity=".22"/>${bub}</g><g id="rF1" opacity="0">${front1}</g><rect id="rGl" x="-300" y="-100" width="120" height="800" fill="#fff" opacity="0" transform="rotate(20 300 300)"/></g></svg><div class="rcap" id="rCap"></div><div class="rbar"><i id="rBar"></i></div><div class="rbtn"><button class="btn" id="rSkip">Skip</button></div>`;
+ document.body.appendChild(el);const q=x=>el.querySelector(x),cap=q('#rCap'),cam=q('#rCam');const MD=[...el.querySelectorAll('#rMD [data-r]')],MC=[...el.querySelectorAll('#rMC [data-r]')],B=[...el.querySelectorAll('[data-b]')];
+ const ease=x=>x<0?0:x>1?1:x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,cl=x=>x<0?0:x>1?1:x;
+ const caps=[[0,`${J.t} · as it came in`],[2.2,`Taken down: ${ids.length} parts`],[4.1,'Cleaned, rinsed and dried'],[5.7,'Oiled and rebuilt'],[7.8,`Restored · grade ${g} · on its way to ${J.client}`]];
+ const sfx=[[0,'tick'],[2.4,'puff'],[4.1,'hum'],[6,'press'],[7.9,'tink']];let si=0,ci=-1,t0=performance.now(),raf3=0,done=false;
+ const end=()=>{if(done)return;done=true;cancelAnimationFrame(raf3);el.classList.add('out');setTimeout(()=>el.remove(),400)};
+ q('#rSkip').onclick=end;el.addEventListener('keydown',e=>{if(e.key==='Escape')end()});q('#rSkip').focus();
+ const frame=now=>{const T=(now-t0)/1000;if(T>=10.6){end();return}
+  while(si<sfx.length&&T>=sfx[si][0]){SFX.play(sfx[si][1]);si++}
+  let k=-1;caps.forEach((c_,i)=>{if(T>=c_[0])k=i});if(k!==ci){ci=k;cap.textContent=caps[k][1];cap.classList.remove('in');void cap.offsetWidth;cap.classList.add('in')}
+  q('#rBar').style.width=Math.min(100,T*10)+'%';
+  const z=T<2?1+.12*ease(T/2):T<8?1:1.12-.12*ease((T-8)/2);cam.setAttribute('transform',`translate(300 300) scale(${z.toFixed(4)}) translate(-300 -300)`);
+  q('#rF0').setAttribute('opacity',cl(1-(T-2)/.4).toFixed(3));q('#rMD').setAttribute('opacity',(T<2?0:T<2.4?(T-2)/.4:T<4.4?1:cl(1-(T-4.4)/.6)).toFixed(3));
+  const ex=ease(cl((T-2.4)/1.4));MD.forEach(e=>{const[dx,dy,r]=dir(e.dataset.r);e.setAttribute('transform',`translate(${(dx*170*ex).toFixed(1)} ${(dy*170*ex).toFixed(1)}) rotate(${(r*ex).toFixed(1)} 300 300)`)});
+  q('#rB').setAttribute('opacity',(T<4?0:T<4.3?(T-4)/.3:T<5.6?1:cl(1-(T-5.6)/.3)).toFixed(3));B.forEach((b_,i)=>b_.setAttribute('transform',`translate(0 ${(-((T-4)*260+i*7)%820).toFixed(1)})`));
+  q('#rMC').setAttribute('opacity',(T<4.6?0:T<5.2?(T-4.6)/.6:T<7.6?1:cl(1-(T-7.6)/.4)).toFixed(3));
+  const inn=1-ease(cl((T-5.7)/1.8));MC.forEach(e=>{const[dx,dy,r]=dir(e.dataset.r);e.setAttribute('transform',`translate(${(dx*170*inn).toFixed(1)} ${(dy*170*inn).toFixed(1)}) rotate(${(r*inn).toFixed(1)} 300 300)`)});
+  q('#rF1').setAttribute('opacity',cl((T-7.6)/.4).toFixed(3));const gl=cl((T-8.4)/1.2);q('#rGl').setAttribute('opacity',gl>0&&gl<1?'.18':'0');q('#rGl').setAttribute('x',(-300+gl*1000).toFixed(0));
+  raf3=requestAnimationFrame(frame)};raf3=requestAnimationFrame(frame)}
+
 const STRAPS=[['brown','Brown calf leather',35],['black','Black calf leather',35],['tan','Tan suede',45],['oxblood','Oxblood grained leather',80],['navy','Navy canvas',30],['nato','Grey and red nylon strap',25],['steel','Steel bracelet',120]];
 const WANT={0:['brown','“Something brown and classic, like the one my grandfather wore.”'],1:['oxblood','“A rich dark red, please. It suits the gold.”'],2:['tan','“Soft tan suede. That’s what I wore in the service.”'],4:['black','“Plain black leather, nothing fancy.”'],5:['steel','“A steel bracelet. It has to survive the workshop.”'],7:['black','“Black leather. An observatory piece should look serious.”']};
 function strapSvg(id,front=true){if(!id)return '';const f=id==='steel'?'url(#str_steel)':`url(#str_${id})`;let s=`<path d="M198,-20 L402,-20 L402,100 L198,100Z" fill="${f}"/><path d="M198,500 L402,500 L402,620 L198,620Z" fill="${f}"/>`;
@@ -997,7 +1032,7 @@ function openOv(k){ov.classList.add('on');cancelAnimationFrame(raf);
   ${baHtml()}
   <div class="rep"><div><b>${fmtR(f.rate)} s/d</b><span>Rate dial up (was ${JJ().broken?'not running':fmtR((-S.reg.tr)*160)})</span></div><div><b>${f.amp}°</b><span>Amplitude (was ${JJ().broken?'none':JJ().amp0+'°'})</span></div><div><b>${f.be.toFixed(1)} ms</b><span>Beat error</span></div><div><b>${Math.round(f.pv)} s/d</b><span>Positional spread</span></div><div><b>${S.care}%</b><span>Care</span></div><div><b>$${pay}</b><span>Paid: $${fee} fee${owe>0?`, −$${owe} parts`:''}${S.paidCash?` (spring $${S.paidCash} paid from cash)`:''}${S.dialRuined?', −$150 dial':''}${g==='A'?', +$40 tip':''}${own('sign')&&(g==='A'||g==='B')?', +$20 sign':''}${own('ad')?' (advert +10%)':''}${S.strapCost?(S.strapOk?', strap paid by customer, +$15 thanks':`, −$${S.strapCost} strap`):''}</span></div></div>
   <p>${g==='D'?'A grade D job doesn’t unlock the next level. Ship it, then try this watch again for a better grade.':(JOBS[S.jv+1]&&loadStats().lvl<=S.jv+1?'Ship it to unlock the next watch: '+JOBS[S.jv+1].t+'.':'')}</p>
-  <button class="btn pri" id="ovGo">Pack it and ship to ${esc(JJ().client)}</button>`;baWire();
+  <div class="row"><button class="btn" id="rReel">▶ Watch the restoration reel</button><button class="btn pri" id="ovGo">Pack it and ship to ${esc(JJ().client)}</button></div>`;baWire();$('#rReel').onclick=()=>reel(g);if(!S.reelSeen&&!matchMedia('(prefers-reduced-motion: reduce)').matches){S.reelSeen=1;save();setTimeout(()=>reel(g),150)}
   $('#ovGo').onclick=()=>{const st=loadStats();st.jobs++;st.earn+=pay;if(g!=='D')st.lvl=Math.max(st.lvl,Math.min(JOBS.length,S.jv+2));st.best=st.best||{};st.best[S.jv]=st.best[S.jv]&&st.best[S.jv]<g?st.best[S.jv]:g;st.shipped=st.shipped||{};st.shipped[S.jv]=1;saveStats(st);note('Shipped to '+JJ().client+'.');{const J=JJ();award('first');if(g==='A')award('agrade');if(S.care>=100)award('steady');if(!S.cleanBad&&!S.rustLeft)award('spotless');if(J.age>=3)award('rust');if(J.chrono)award('chrono');if(J.engr)award('lauren');if(J.lvl===8&&g==='A')award('obs');if(Object.keys(st.shipped).length>=JOBS.length)award('all');checkCash()}S=fresh(0);openOv('board');render();save()}}
  if(k==='board'){const st=loadStats();ov.innerHTML=`<div class="row" style="justify-content:space-between"><h3>Job board</h3><span class="row">${S.started?'<button class="btn" id="bdBack">Back to the bench</button>':''}<button class="btn" id="bdReset">Reset game</button></span></div><p>Mechanical watches only. Finish a job with grade C or better and ship it to unlock the next. Each level is harder: tighter timing specs, hints that cost care, mentor notes hidden, bigger penalties for slips.</p><div class="jobs">${JOBS.map((j,n)=>{const lock=n+1>st.lvl;return `<div class="jb ${lock?'lk':''}"><svg viewBox="0 0 600 600">${n===0?'':''}${caseSvg(JOBS2(n),{age:j.age})}${dialSvg(JOBS2(n),{patina:true,age:j.age})}${handsSvg(JOBS2(n),10,9,30,{tarn:j.age>=2})}${crystalSvg(true,j.age)}</svg><div><b>${esc(j.t)}</b><span>Level ${j.lvl} · ${esc(j.client)} · pays $${feeOf(j)}${st.best&&st.best[n]?' · best grade '+st.best[n]:''}</span><span>“${esc(j.note)}”</span>${lock?`<span class="lkt">Locked: finish level ${j.lvl-1} first</span>`:`<button class="btn pri" data-job="${n}">Take this job</button>`}</div></div>`}).join('')}</div>`;
   ov.onclick=e=>{if(e.target.id==='bdReset'){ov.onclick=null;$('#resetB').click();return}if(e.target.id==='bdBack'){ov.onclick=null;closeOv();return}const b=e.target.closest('[data-job]');if(!b)return;ov.onclick=null;S=fresh(+b.dataset.job);S.started=true;const J=JJ();$('#jobT').textContent='Job: '+J.t;$('#jobD').textContent=`${J.mv}, ${J.bph.toLocaleString()} beats per hour. Level ${J.lvl}. ${J.client}: “${J.note}”`;closeOv();say('Watch on the bench. Pick up the loupe and look it over.');render();save()}}}
