@@ -458,6 +458,12 @@ const PART={
  cc1:['Case clamp screw',487,169,9,'Case clamp screw. Slot about 1.00 mm.',1.0],
  cc2:['Case clamp screw',487,431,9,'Case clamp screw. Slot about 1.00 mm.',1.0],
  mov:['Movement',300,300,236,'Mainplate. Gilt-free, rhodium plated with perlage.'],
+ pC:['Centre wheel jewel hole',300,300,10,'Centre wheel jewel hole. Old oil hardens to varnish in here.'],
+ p3:['Third wheel jewel hole',365,370,10,'Third wheel jewel hole.'],
+ p4:['Fourth wheel jewel hole',300,430,10,'Fourth wheel jewel hole.'],
+ pE:['Escape wheel jewel hole',250,452,10,'Escape wheel jewel hole. Tiny: use a fine point.'],
+ pF:['Pallet fork jewel hole',214,432,10,'Pallet fork jewel hole.'],
+ pB:['Balance jewel hole',175,395,12,'Lower balance jewel hole. Peg it gently: the balance pivots are the finest in the watch.'],
  jC:['Centre wheel jewel',300,300,10,'Upper centre wheel jewel. Its oil sink needs a fresh drop.'],
  j3:['Third wheel jewel',365,370,10,'Upper third wheel jewel.'],
  j4:['Fourth wheel jewel',300,430,10,'Upper fourth wheel jewel.'],
@@ -601,7 +607,7 @@ function JOB(){return JOBS2(S.jv%JOBS.length)}
 const JJ=()=>JOBS[S.jv%JOBS.length];
 [2,3,3,2,3,3,2,1].forEach((a,i)=>JOBS[i].age=a);
 const dialAge=()=>S.dialClean?Math.max(0,Math.min(1,JJ().age-1)):JJ().age,caseAge=()=>S.clean?0:JJ().age;
-function fresh(jv=0){const J=JOBS[jv];STEPS=makeSteps(J);const tr=J.slow?rnd(.3,.38):rnd(-.36,-.22);return {i:0,jv,started:false,clean:false,rustDone:false,rustLeft:false,recent:[],side:'front',cased:true,parts:Object.keys(PART).filter(k=>!['crystal','mov','bj','protector','jC','j3','j4','jE'].includes(k)&&(J.chrono||!CHR.includes(k))),done:[],care:100,oilBad:0,cleanBad:0,newSpring:null,dialRuined:false,dialClean:false,polished:false,tick:!J.broken,mag:!!J.mag,tool:null,log:[],miss:0,hint:false,reg:{idx:0,tr,be:rnd(2.4,3.8),st:0,pos:'DU',seen:[]},time:[10,9,30],costs:0}}
+function fresh(jv=0){const J=JOBS[jv];STEPS=makeSteps(J);const tr=J.slow?rnd(.3,.38):rnd(-.36,-.22);return {i:0,jv,started:false,clean:false,rustDone:false,rustLeft:false,recent:[],side:'front',cased:true,parts:Object.keys(PART).filter(k=>!['crystal','mov','bj','protector','jC','j3','j4','jE','pC','p3','p4','pE','pF','pB'].includes(k)&&(J.chrono||!CHR.includes(k))),done:[],care:100,oilBad:0,cleanBad:0,newSpring:null,dialRuined:false,dialClean:false,polished:false,tick:!J.broken,mag:!!J.mag,tool:null,log:[],miss:0,hint:false,reg:{idx:0,tr,be:rnd(2.4,3.8),st:0,pos:'DU',seen:[]},time:[10,9,30],costs:0}}
 const has=id=>id==='mov'||id==='crystal'?true:id==='bj'?!S.parts.includes('balance'):S.parts.includes(id);
 const add=id=>{if(!S.parts.includes(id))S.parts.push(id)};
 const rm=id=>{S.parts=S.parts.filter(p=>p!==id)};
@@ -646,7 +652,7 @@ function makeSteps(J){const ST=J.stop,L=[
  W(TW,'tb','rm','Lift off the train bridge','Lift it straight up.','If it sticks, a pivot is caught. Never force it.'),
  W(TW,'escape fourth third center','rm','Remove the train wheels','Lift out the escape, fourth, third and centre wheels.','Check every pivot under the loupe as it comes out. A bent pivot shows up now or never.'),
  P('spring','Service the mainspring','Open the barrel and decide what to do with the mainspring.','Old blued-steel springs lose their strength and take a permanent "set". A tired spring means low amplitude no matter how well you clean.',{st:4}),
- W('pw','mov','none','Peg out the jewel holes','Twist sharpened pegwood in every jewel hole until it comes out clean.','Dried oil hardens like varnish inside jewel holes. Cleaning machines do not always shift it; pegwood does.'),
+ W('pw','pC p3 p4 pE pF pB','none','Peg out the jewel holes','Twist sharpened pegwood in every jewel hole until it comes out clean: centre, third, fourth, escape, pallet fork and balance. Tap each glowing ring.','Dried oil hardens like varnish inside jewel holes. Cleaning machines do not always shift it; pegwood does.'),
  P('clean','Run the cleaning machine','Load the baskets, then run the jars in the right order.','Wrong order or the wrong parts in the basket can ruin a job in two minutes.'),
  W(TW,'barrel','add','Fit the barrel','Place the barrel back on the mainplate.','Its arbor drops into the plate jewel. Check it spins freely.',{st:5}),
  W(TW,'center third fourth escape','add','Fit the train wheels','Place the centre, third, fourth and escape wheels.','Each lower pivot must sit in its jewel before the bridge goes on.'),
@@ -740,8 +746,8 @@ const HOLES={tb:['tb1','tb2'],bb:['bb1','bb2','bb3'],pb:['pb1','pb2'],cock:['cks
 function hole(id){const P_=PART[id],x=P_[1],y=P_[2],r=R2(P_[3]*.62);return `<g pointer-events="none"><circle cx="${x}" cy="${y}" r="${R2(r*1.35)}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="${r}" fill="#0b0d0f" stroke="#3b4248" stroke-width="1"/><circle cx="${x}" cy="${y}" r="${R2(r*.72)}" fill="none" stroke="#7d858c" stroke-width=".9" stroke-dasharray="1.4 1.1"/><circle cx="${x}" cy="${y}" r="${R2(r*.4)}" fill="#000"/></g>`}
 const holesFor=id=>(HOLES[id]||[]).filter(k=>!has(k)).map(hole).join('');
 function plateHoles(side){const L=side==='train'?['tb','bb','pb','cock']:['klSpring'];let o=L.filter(p=>!has(p)).map(p=>HOLES[p].filter(k=>!has(k)).map(hole).join('')).join('');if(side==='train'&&JJ().chrono){if(!has('rhs'))o+=hole('rhs');if(!has('cwh')&&!has('cwS'))o+=hole('cwS')}return o}
-const JWL=['jC','j3','j4','jE'];
-function oilPts(){const st=STEPS[S.i];if(!(st.type==='work'&&st.k.some(k=>JWL.includes(k))))return '';return st.k.map(k=>{const[,x,y]=PART[k];return S.done.includes(k)?`<g pointer-events="none"><circle cx="${x}" cy="${y}" r="6" fill="#ffe7a8" opacity=".55"/><circle cx="${x-2}" cy="${y-2}" r="1.8" fill="#fff" opacity=".9"/></g>`:`<g class="p" data-id="${k}"><circle cx="${x}" cy="${y}" r="17" fill="transparent"/><circle class="ring" cx="${x}" cy="${y}" r="17" style="stroke:#7fe0ff;stroke-width:2.5"/></g>`}).join('')}
+const JWL=['jC','j3','j4','jE','pC','p3','p4','pE','pF','pB'];
+function oilPts(){const st=STEPS[S.i];if(!(st.type==='work'&&st.k.some(k=>JWL.includes(k))))return '';return st.k.map(k=>{const[,x,y]=PART[k];return S.done.includes(k)?k[0]==='p'?`<g pointer-events="none"><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#bfe8cc" stroke-width="2" opacity=".8"/></g>`:`<g pointer-events="none"><circle cx="${x}" cy="${y}" r="6" fill="#ffe7a8" opacity=".55"/><circle cx="${x-2}" cy="${y-2}" r="1.8" fill="#fff" opacity=".9"/></g>`:`<g class="p" data-id="${k}"><circle cx="${x}" cy="${y}" r="17" fill="transparent"/><circle class="ring" cx="${x}" cy="${y}" r="17" style="stroke:#7fe0ff;stroke-width:2.5"/></g>`}).join('')}
 function onTop(L){const st=STEPS[S.i],t=id=>st.type==='work'&&st.k.includes(id)&&PART[id][3]<=12;return [...L.filter(id=>!t(id)),...L.filter(t)]}
 function partSvg(id){const st=STEPS[S.i];const ghost=st.type==='work'&&st.a==='add'&&st.k.includes(id)&&!S.done.includes(id);
  if(has(id)){const cl=FX&&!RM.matches?(FX.mode==='add'&&FX.id===id?' drop':FX.tool==='bl'&&['center','third','fourth','escape'].includes(id)?' spin':''):'';const P0=PART[id],hz=P0[3]<60?`<circle cx="${P0[1]}" cy="${P0[2]}" r="${Math.max(P0[3]+6,18)}" fill="transparent"/>`:'';return `<g class="p${cl}" data-id="${id}">${hz}${DRAW[id]()}${holesFor(id)}${slotLab(id)}</g>`}
@@ -794,7 +800,7 @@ function hit(id){const st=STEPS[S.i];if(S.peek&&S.tool!=='lp')return say('You ar
  if(S.tool==='ro'&&id==='dial'&&!S.dialClean&&!(st.type==='work'&&st.k.includes('dial'))){S.dialClean=true;note('Dial cleaned by hand with Rodico.');say('Dust and water marks lifted with Rodico. The foxing stays: that is character.','ok');render();save();return}
  if(st.type!=='work')return say(st.type==='flip'?'First, use the "'+st.title+'" button.':'This step uses the panel: tap the button on the right.','warn');
  if(!S.tool)return say('Pick up a tool from the tray first.','warn');
- if(st.k.some(k=>JWL.includes(k))&&!st.k.includes(id))return say('Put a drop in each jewel: tap each glowing blue ring.','warn');
+ if(st.k.some(k=>JWL.includes(k))&&!st.k.includes(id))return say('Work on each jewel in turn: tap each glowing blue ring.','warn');
  if(!st.k.includes(id)||S.done.includes(id)){return say(`Not the ${PART[id][0].toLowerCase()} right now. Next: ${st.title.toLowerCase()}.`,'warn')}
  if(!st.t.includes(S.tool))return misuse(id,st);
  if(st.oil)return askOil(id,st);
