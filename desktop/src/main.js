@@ -46,12 +46,15 @@ ipcMain.on('saves:replace', (_e, data) => { saves = { ...data }; persistSaves();
 
 let win = null;
 
+const devIcon = path.join(__dirname, '..', 'build', 'icon.png');
+
 function createWindow() {
   const settings = readJson(settingsFile(), { fullscreen: true });
 
   win = new BrowserWindow({
     title: "Watchmaker's Bench",
-    icon: path.join(__dirname, '..', 'build', 'icon.png'),
+    // Packaged Windows builds use the icon embedded in the .exe; this covers `npm start`.
+    ...(fs.existsSync(devIcon) ? { icon: devIcon } : {}),
     width: 1400,
     height: 900,
     minWidth: 800,
