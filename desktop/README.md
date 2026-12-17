@@ -15,4 +15,4 @@ npm start          # run it locally
 npm run dist:win   # Windows installer + zip in dist/ (run on Windows)
 ```
 
-GitHub Actions (`.github/workflows/desktop.yml`) builds the Windows installer and zip on every change and keeps them as a workflow artifact. Pushing a tag named `desktop-vX.Y.Z` also publishes them as a GitHub release.
+GitHub Actions (`.github/workflows/desktop.yml`) builds the Windows installer and zip on every change and keeps them as a workflow artifact. When the version in `package.json` is new, it also publishes them as a GitHub release tagged `desktop-vX.Y.Z`; bump the version to publish a new release.

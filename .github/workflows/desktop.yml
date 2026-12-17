@@ -3,7 +3,6 @@ name: Windows desktop build
 on:
   push:
     branches: [main, desktop-app]
-    tags: ['desktop-v*']
     paths: ['index.html', 'desktop/**', '.github/workflows/desktop.yml']
   workflow_dispatch:
 
@@ -31,12 +30,15 @@ jobs:
           path: |
             desktop/dist/*.exe
             desktop/dist/*.zip
-      - name: Publish a GitHub release for desktop-v* tags
-        if: startsWith(github.ref, 'refs/tags/desktop-v')
+      - name: Publish a GitHub release when the app version is new
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.exe dist/*.zip \
-            --repo "$GITHUB_REPOSITORY" --title "Watchmaker's Bench for Windows ($GITHUB_REF_NAME)" \
-            --notes-file RELEASE_NOTES.md --prerelease
+          TAG="desktop-v$(node -p "require('./package.json').version")"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; bump the version in desktop/package.json to publish a new one."
+          else
+            gh release create "$TAG" dist/*.exe dist/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Watchmaker's Bench for Windows ($TAG)" --notes-file RELEASE_NOTES.md --prerelease
+          fi

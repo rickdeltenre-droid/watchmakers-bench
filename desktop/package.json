@@ -20,12 +20,23 @@
   "build": {
     "appId": "com.watchmakersbench.game",
     "productName": "Watchmaker's Bench",
-    "copyright": "Copyright © 2026 Rick",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["src/**/*", "game/**/*", "package.json"],
+    "copyright": "Copyright \u00a9 2026 Rick",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "game/**/*",
+      "package.json"
+    ],
     "win": {
-      "target": ["nsis", "zip"],
-      "icon": "build/icon.png"
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "Watchmakers-Bench-${version}-Windows.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -36,7 +47,8 @@
       "shortcutName": "Watchmaker's Bench",
       "artifactName": "Watchmakers-Bench-Setup-${version}.${ext}"
     },
-    "zip": { "artifactName": "Watchmakers-Bench-${version}-Windows.${ext}" },
-    "linux": { "icon": "build/icon.png" }
+    "linux": {
+      "icon": "build/icon.png"
+    }
   }
 }
