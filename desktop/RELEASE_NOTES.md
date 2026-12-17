@@ -1,0 +1,13 @@
+Test build of Watchmaker's Bench as a Windows app.
+
+**Easiest way: the installer**
+1. Download `Watchmakers-Bench-Setup-….exe` below and open it.
+2. Windows may show a blue box saying "Windows protected your PC". This happens because the game isn't signed yet. Click **More info**, then **Run anyway**.
+3. Follow the installer. It puts a "Watchmaker's Bench" shortcut on your desktop and in the Start menu.
+
+**No-install option:** download the `…-Windows.zip`, right-click it, choose **Extract All**, open the folder, and double-click `Watchmaker's Bench.exe`.
+
+**Playing**
+- The game opens full screen. Press **F11** (or Alt+Enter) to switch between full screen and a window. It remembers your choice.
+- Your progress saves automatically to `%APPDATA%\Watchmaker's Bench\saves.json`, with a backup copy next to it.
+- To uninstall, use Windows Settings → Apps.

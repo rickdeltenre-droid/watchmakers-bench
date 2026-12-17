@@ -1,0 +1,42 @@
+{
+  "name": "watchmakers-bench",
+  "productName": "Watchmaker's Bench",
+  "version": "0.1.0",
+  "description": "Service vintage mechanical watches at a realistic watchmaker's bench.",
+  "author": "Rick",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "prepare-game": "node scripts/prepare.js",
+    "start": "npm run prepare-game && electron .",
+    "dist:win": "npm run prepare-game && electron-builder --win --x64 --publish never",
+    "dist:linux": "npm run prepare-game && electron-builder --linux dir --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.watchmakersbench.game",
+    "productName": "Watchmaker's Bench",
+    "copyright": "Copyright © 2026 Rick",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["src/**/*", "game/**/*", "package.json"],
+    "win": {
+      "target": ["nsis", "zip"],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Watchmaker's Bench",
+      "artifactName": "Watchmakers-Bench-Setup-${version}.${ext}"
+    },
+    "zip": { "artifactName": "Watchmakers-Bench-${version}-Windows.${ext}" },
+    "linux": { "icon": "build/icon.png" }
+  }
+}
