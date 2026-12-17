@@ -8,6 +8,7 @@ Test build of Watchmaker's Bench as a Windows app.
 **No-install option:** download the `…-Windows.zip`, right-click it, choose **Extract All**, open the folder, and double-click `Watchmaker's Bench.exe`.
 
 **Playing**
-- The game opens full screen. Press **F11** (or Alt+Enter) to switch between full screen and a window. It remembers your choice.
+- The game opens full screen. Press **Esc** or **F11**, or click **Exit full screen** in the top menu, to switch to a window. It remembers your choice.
+- To close the game, click **Quit** at the end of the top menu (or press Alt+F4). Your progress is saved first.
 - Your progress saves automatically to `%APPDATA%\Watchmaker's Bench\saves.json`, with a backup copy next to it.
 - To uninstall, use Windows Settings → Apps.

@@ -46,6 +46,12 @@ ipcMain.on('saves:replace', (_e, data) => { saves = { ...data }; persistSaves();
 
 let win = null;
 
+ipcMain.on('win:is-fullscreen', (e) => { e.returnValue = !!win && win.isFullScreen(); });
+ipcMain.on('win:set-fullscreen', (_e, on) => { if (win) win.setFullScreen(!!on); });
+ipcMain.on('win:toggle-fullscreen', () => { if (win) win.setFullScreen(!win.isFullScreen()); });
+// Saves are written as they happen, and this message arrives after them, so quitting is safe.
+ipcMain.on('app:quit', () => app.quit());
+
 const devIcon = path.join(__dirname, '..', 'build', 'icon.png');
 
 function createWindow() {
@@ -77,7 +83,10 @@ function createWindow() {
   // Keep the window title fixed instead of following the page.
   win.on('page-title-updated', (e) => e.preventDefault());
 
-  const saveFullscreen = () => writeJson(settingsFile(), { fullscreen: win.isFullScreen() });
+  const saveFullscreen = () => {
+    writeJson(settingsFile(), { fullscreen: win.isFullScreen() });
+    win.webContents.send('win:fullscreen-changed', win.isFullScreen());
+  };
   win.on('enter-full-screen', saveFullscreen);
   win.on('leave-full-screen', saveFullscreen);
 

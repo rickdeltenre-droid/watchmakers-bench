@@ -45,8 +45,10 @@ async function bundleFonts(query) {
   }
 
   // The save bridge must run before the game's own scripts read localStorage.
-  html = html.replace('<head>', '<head>\n<script src="desktop-saves.js"></script>');
-  fs.copyFileSync(path.join(root, 'src', 'desktop-saves.js'), path.join(out, 'desktop-saves.js'));
+  html = html.replace('<head>', '<head>\n<script src="desktop-saves.js"></script>\n<script src="desktop-ui.js"></script>');
+  for (const f of ['desktop-saves.js', 'desktop-ui.js']) {
+    fs.copyFileSync(path.join(root, 'src', f), path.join(out, f));
+  }
   fs.writeFileSync(path.join(out, 'index.html'), html);
   console.log('Game copied to desktop/game/.');
 })().catch((e) => { console.error(e); process.exit(1); });
