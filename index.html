@@ -317,11 +317,11 @@ const TEX=(()=>{let defs='';
  const noise=(seed,G=64)=>{const r=rng(seed),g=new Float32Array(G*G);for(let i=0;i<g.length;i++)g[i]=r();const sm=t=>t*t*(3-2*t);return(x,y)=>{x=((x%G)+G)%G;y=((y%G)+G)%G;const x0=x|0,y0=y|0,x1=(x0+1)%G,y1=(y0+1)%G,fx=sm(x-x0),fy=sm(y-y0),a=g[y0*G+x0],b=g[y0*G+x1],c=g[y1*G+x0],d=g[y1*G+x1];return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy}};
  const fbm=(n,x,y,o=5)=>{let v=0,a=.5,f=1,t=0;for(let i=0;i<o;i++){v+=a*n(x*f+i*7.3,y*f+i*3.1);t+=a;a*=.5;f*=2}return v/t};
  const cl=v=>v<0?0:v>1?1:v,ss=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)};
- const N=480,K=600/N;
+ const N=480,K=600/N,urls={},cvs={},small={};
  function make(id,px,draw){const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');
   if(px){const im=g.createImageData(N,N),d=im.data;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x*K,v=y*K,L=[];px(u,v,L);let R=0,G=0,B=0,A=0;for(const[r,gg,b,a]of L){if(a<=0)continue;const na=a+A*(1-a);R=(r*a+R*A*(1-a))/na;G=(gg*a+G*A*(1-a))/na;B=(b*a+B*A*(1-a))/na;A=na}const i=(y*N+x)*4;d[i]=R;d[i+1]=G;d[i+2]=B;d[i+3]=A*255}g.putImageData(im,0,0)}
   if(draw){g.save();g.scale(1/K,1/K);draw(g,rng(id.length*977+id.charCodeAt(1)*31));g.restore()}
-  defs+=`<pattern id="${id}" patternUnits="userSpaceOnUse" width="600" height="600"><image href="${c.toDataURL('image/png')}" width="600" height="600"/></pattern>`}
+  const url=c.toDataURL('image/png');urls[id]=url;cvs[id]=c;defs+=`<pattern id="${id}" patternUnits="userSpaceOnUse" width="600" height="600"><image href="${url}" width="600" height="600"/></pattern>`}
  const spots=(g,r,n,x0,y0,rad,rmin,rmax,col,ring,al)=>{for(let i=0;i<n;i++){const a=r()*6.283,d=Math.sqrt(r())*rad,x=x0+Math.cos(a)*d,y=y0+Math.sin(a)*d,s=rmin+r()**2*(rmax-rmin);const gr=g.createRadialGradient(x,y,0,x,y,s);gr.addColorStop(0,`rgba(${col},${al*(.5+r()*.5)})`);gr.addColorStop(.75,`rgba(${col},${al*.6})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.beginPath();g.arc(x,y,s,0,6.283);g.fill();if(ring&&s>2){g.strokeStyle=`rgba(${ring},${al*.7})`;g.lineWidth=.6;g.beginPath();g.arc(x,y,s*.8,0,6.283);g.stroke()}}};
  const hairs=(g,r,n,col,w,len)=>{g.lineCap='round';for(let i=0;i<n;i++){let x=60+r()*480,y=60+r()*480,a=r()*6.283;g.strokeStyle=`rgba(${col},${.25+r()*.35})`;g.lineWidth=w*(.5+r());g.beginPath();g.moveTo(x,y);const L=len*(.4+r());for(let k=0;k<L;k+=3){a+=(r()-.5)*.5;x+=Math.cos(a)*3;y+=Math.sin(a)*3;g.lineTo(x,y)}g.stroke()}};
  const scratches=(g,r,n,col,len)=>{g.lineCap='round';for(let i=0;i<n;i++){const x=r()*600,y=r()*600,a=r()*6.283,l=len*(.2+r());g.strokeStyle=`rgba(${col},${.12+r()*.3})`;g.lineWidth=.4+r()*.9;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*l*.5+(r()-.5)*8,y+Math.sin(a)*l*.5+(r()-.5)*8,x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}};
@@ -347,7 +347,7 @@ const TEX=(()=>{let defs='';
   (g,r)=>{stains(g,r,6,300,300,220,30,90,'110,74,24,.12','70,44,14,.65',2.2);spots(g,r,300,300,300,300,.5,2.2,'20,14,8',0,.6);chunks(g,r,190,300,300,290,6,['#2a1d0e','#3b2a14','#1a120a','#5a4024','#6b5a3e','#4a3a22'],1);hairs(g,r,18,'210,202,188',.9,80)});
  // verdigris on brass
  make('tV',(u,v,L)=>{const m=cl((fbm(nB,u/30+4,v/30+6)-.55)*4.5);if(m>0)L.push([72,138,104,m*.8]);if(m>.5)L.push([150,196,170,(m-.5)*.6])});
- return {get defs(){return defs}}})();
+ return {get defs(){return defs},urls,at(id,px){const key=id+px;if(!small[key]){const c=document.createElement('canvas');c.width=c.height=px;c.getContext('2d').drawImage(cvs[id],0,0,px,px);small[key]=c.toDataURL('image/png')}return small[key]}}})();
 const PK=a=>[0,.78,.9,1][a]||0;
 // ---- 10-second restoration reel
 const REEL_IDS=['center','third','fourth','escape','barrel','tb','tb1','tb2','bb','bb1','bb2','bb3','click','ratchet','rs','crown','cws','pfork','pb','pb1','pb2','balance','cock','cks'];
@@ -401,8 +401,10 @@ function sideSvg(){const c=JOB(),M=METAL[c.metal],v=view(),cased=v==='front'||v=
 let flipping=false;
 function scene3D(o){const{old,nw,c,cased,ag,strap,sz}=o,M=METAL[c.metal],k=sz/600,pk=c.stop;
  const R=(cased?262:236)*k,T=(cased?72:34)*k,base=cased?M.m:'#a9b0b6',dk=cased?M.d:'#6c7378',lt=cased?'#fff8e8':'#eef2f4';
- const gr=ag?`linear-gradient(rgba(52,38,18,${(.12+.55*PK(ag)).toFixed(2)}),rgba(52,38,18,${(.12+.55*PK(ag)).toFixed(2)})),`:'';
- const st=document.createElement('div');st.className='w3d';st.style.cssText=`width:${sz}px;height:${sz}px;perspective:${Math.round(sz*3.2)}px;pointer-events:none`;
+ const gr0=ag?`linear-gradient(rgba(52,38,18,${(.12+.55*PK(ag)).toFixed(2)}),rgba(52,38,18,${(.12+.55*PK(ag)).toFixed(2)})),`:'';
+ // aged metal keeps its grime, pitting and rust on the sides too: each facet gets its own patch of the same textures the flat drawing uses
+ const TS=Math.max(64,Math.round(300*k)),rs=c.metal==='steel'&&ag>=2,G=(ox=Math.random()*TS,oy=Math.random()*TS)=>ag?`var(--t3C) ${-Math.round(ox)}px ${-Math.round(oy)}px / ${TS}px ${TS}px,`+(rs?`var(--t3R) ${-Math.round(ox*1.3+TS/3)}px ${-Math.round(oy)}px / ${TS}px ${TS}px,`:'')+gr0:'';
+ const st=document.createElement('div');st.className='w3d';st.style.cssText=`width:${sz}px;height:${sz}px;perspective:${Math.round(sz*3.2)}px;pointer-events:none`;if(ag){st.style.setProperty('--t3C',`url(${TEX.at('tC',TS)})`);st.style.setProperty('--t3R',`url(${TEX.at('tR',TS)})`)}
  const strip=h=>h.replace(/\sid="[^"]*"/g,'');
  const box=(w,h,tf,bg,extra='')=>`<div style="position:absolute;left:${(sz-w)/2}px;top:${(sz-h)/2}px;width:${w}px;height:${h}px;transform:${tf};background:${bg};backface-visibility:hidden;${extra}"></div>`;
  let h=`<div class="sh3" style="position:absolute;left:50%;top:94%;width:${sz*.8}px;height:${sz*.06}px;margin-left:${-sz*.4}px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent)"></div><div class="o3" style="position:absolute;inset:0;transform-style:preserve-3d">`;
@@ -414,23 +416,23 @@ function scene3D(o){const{old,nw,c,cased,ag,strap,sz}=o,M=METAL[c.metal],k=sz/60
  const face=(html,tf,rr)=>`<div class="fc" style="position:absolute;inset:0;transform:${tf};backface-visibility:hidden;clip-path:${clipFor(rr)}"><svg viewBox="0 0 600 600" width="${sz}" height="${sz}" style="display:block;overflow:visible">${strip(html)}</svg><div class="fd" style="position:absolute;left:${sz/2-R}px;top:${sz/2-R}px;width:${2*R}px;height:${2*R}px;border-radius:50%;background:#000;opacity:0"></div></div>`;
  h+=face(old,`translateZ(${T/2}px)`,R-fF+.5)+face(nw,`rotateY(180deg) translateZ(${T/2}px)`,R-fB+.5);
  // case band: rings of thin facets following the rounded profile
- const N=60,band=gr+`linear-gradient(to bottom,${base},${lt} 50%,${base})`,flat=gr+`linear-gradient(${base},${base})`;
- for(let q=0;q<prof.length-1;q++){const[r1,z1,b1]=prof[q],[r2,z2,b2]=prof[q+1],len=Math.hypot(r2-r1,z2-z1);if(len<.3)continue;const rc=(r1+r2)/2,zc=(z1+z2)/2,tl=Math.atan2(r1-r2,z2-z1),bm=(b1+b2)/2,sw=2*Math.PI*rc/N+1.2,mid=Math.abs(bm)<.01&&len>T*.3;
-  for(let i=0;i<N;i++){const a=i*360/N;h+=box(sw,len+.8,`rotateZ(${a}deg) translateY(${-rc}px) translateZ(${zc}px) rotateX(${90}deg) rotateX(${-tl}rad)`,mid?band:flat,'').replace('<div ',`<div class="bd" data-a="${a}" data-b="${bm.toFixed(3)}" `)}}
+ const N=60,band=(x,y)=>G(x,y)+`linear-gradient(to bottom,${base},${lt} 50%,${base})`,flat=(x,y)=>G(x,y)+`linear-gradient(${base},${base})`;let pz=0;
+ for(let q=0;q<prof.length-1;q++){const[r1,z1,b1]=prof[q],[r2,z2,b2]=prof[q+1],len=Math.hypot(r2-r1,z2-z1);pz+=len;if(len<.3)continue;const rc=(r1+r2)/2,zc=(z1+z2)/2,tl=Math.atan2(r1-r2,z2-z1),bm=(b1+b2)/2,sw=2*Math.PI*rc/N+1.2,mid=Math.abs(bm)<.01&&len>T*.3;
+  for(let i=0;i<N;i++){const a=i*360/N;h+=box(sw,len+.8,`rotateZ(${a}deg) translateY(${-rc}px) translateZ(${zc}px) rotateX(${90}deg) rotateX(${-tl}rad)`,mid?band(i*2*Math.PI*rc/N,pz):flat(i*2*Math.PI*rc/N,pz),'').replace('<div ',`<div class="bd" data-a="${a}" data-b="${bm.toFixed(3)}" `)}}
  // lugs: closed solids. Each visible edge of the lug outline becomes a wall the thickness of the case
  const tl=T*.56,zl=-T*.06;
  if(cased&&!pk){const ak=ag?PK(ag):0;let lg='';[-1,1].forEach(sy=>[-1,1].forEach(sx=>{const d=lugD(sx,sy);lg+=`<path d="${d}" fill="${M.g}" stroke="${M.d}" stroke-width="1.3"/><path d="${d}" fill="url(#lug${sy<0?'T':'B'})"/><path d="${lugRidge(sx,sy)}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/><path d="${lugEdge(sx,sy)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.1"/>`+(ag?`<path d="${d}" fill="#2e2210" opacity="${R2(.08+.24*ak)}"/><path d="${d}" fill="url(#tC)" opacity="${R2(ak)}"/>`+(c.metal==='steel'&&ag>=2?`<path d="${d}" fill="url(#tR)" opacity="${ag>=3?.5:.28}"/>`:''):'')}));
   const lsv=`<svg viewBox="0 0 600 600" width="${sz}" height="${sz}" style="display:block;overflow:visible">${lg}</svg>`;h+=`<div class="lgt" style="position:absolute;inset:0;transform:translateZ(${zl+tl/2}px);backface-visibility:hidden">${lsv}</div><div style="position:absolute;inset:0;transform:translateZ(${zl-tl/2}px) rotateY(180deg);backface-visibility:hidden;filter:brightness(.7)">${lsv}</div>`}
- if(cased&&!pk){const lw=gr+`linear-gradient(to bottom,${dk} 0%,${base} 16%,${lt} 45%,${base} 70%,${dk} 100%)`;[-1,1].forEach(sx=>[-1,1].forEach(sy=>{const P=lugPts(sx,sy),cx=sx*132,cy=sy*250;
-  for(let e=0;e<P.length-1;e++){const[a,b]=[P[e],P[e+1]],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);let nx=-(b[1]-a[1])/len,ny=(b[0]-a[0])/len;if(nx*(mx-cx)+ny*(my-cy)<0){nx=-nx;ny=-ny}
-   h+=box((len+1.5)*k,tl,`translate3d(${mx*k}px,${my*k}px,${zl}px) rotateZ(${ang}rad) rotateX(90deg)`,lw,'backface-visibility:visible').replace('<div ',`<div class="lg" data-n="${nx.toFixed(3)},${ny.toFixed(3)}" `)}}))}
+ if(cased&&!pk){const lw=(x,y)=>G(x,y)+`linear-gradient(to bottom,${dk} 0%,${base} 16%,${lt} 45%,${base} 70%,${dk} 100%)`;[-1,1].forEach(sx=>[-1,1].forEach(sy=>{const P=lugPts(sx,sy),cx=sx*132,cy=sy*250,o0=Math.random()*TS;let run=0;
+  for(let e=0;e<P.length-1;e++){const[a,b]=[P[e],P[e+1]],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);let nx=-(b[1]-a[1])/len,ny=(b[0]-a[0])/len;if(nx*(mx-cx)+ny*(my-cy)<0){nx=-nx;ny=-ny}run+=len;
+   h+=box((len+1.5)*k,tl,`translate3d(${mx*k}px,${my*k}px,${zl}px) rotateZ(${ang}rad) rotateX(90deg)`,lw(o0+(run-len)*k,0),'backface-visibility:visible').replace('<div ',`<div class="lg" data-n="${nx.toFixed(3)},${ny.toFixed(3)}" `)}}))}
  // crown guards on a dive case: two solid shoulders either side of the crown
- if(cased&&c.dive&&!pk){const gt=T*.6,gz=-T*.02,lw=gr+`linear-gradient(to bottom,${dk},${base} 20%,${lt} 50%,${base} 80%,${dk})`;let gs='';
+ if(cased&&c.dive&&!pk){const gt=T*.6,gz=-T*.02,lw=()=>G()+`linear-gradient(to bottom,${dk},${base} 20%,${lt} 50%,${base} 80%,${dk})`;let gs='';
   [-1,1].forEach(sy=>{const cub=(a,b,c2,d,n)=>{const r=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;r.push([u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c2[0]+t*t*t*d[0],u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c2[1]+t*t*t*d[1]])}return r};
    const P=[...cub([240,24],[262,26],[280,32],[282,46],6),...cub([282,46],[284,62],[270,74],[244,92],6).slice(1)].map(([x,y])=>[x,sy*y]);
    {const gd=`M${P.map(([x,y])=>R2(300+x)+','+R2(300+y)).join('L')}Z`;gs+=`<path d="${gd}" fill="${M.g}" stroke="${M.d}" stroke-width="1.2"/>`+(ag?`<path d="${gd}" fill="#2e2210" opacity="${R2(.08+.24*PK(ag))}"/><path d="${gd}" fill="url(#tC)" opacity="${R2(PK(ag))}"/>`+(c.metal==='steel'&&ag>=2?`<path d="${gd}" fill="url(#tR)" opacity="${ag>=3?.5:.28}"/>`:''):'')}
    for(let e=0;e<P.length-1;e++){const[a,b]=[P[e],P[e+1]],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);let nx=-(b[1]-a[1])/len,ny=(b[0]-a[0])/len;if(nx*(mx-262)+ny*(my-sy*58)<0){nx=-nx;ny=-ny}
-    h+=box((len+1.5)*k,gt,`translate3d(${mx*k}px,${my*k}px,${gz}px) rotateZ(${ang}rad) rotateX(90deg)`,lw,'backface-visibility:visible').replace('<div ',`<div class="lg" data-n="${nx.toFixed(3)},${ny.toFixed(3)}" `)}});
+    h+=box((len+1.5)*k,gt,`translate3d(${mx*k}px,${my*k}px,${gz}px) rotateZ(${ang}rad) rotateX(90deg)`,lw(),'backface-visibility:visible').replace('<div ',`<div class="lg" data-n="${nx.toFixed(3)},${ny.toFixed(3)}" `)}});
   const gsv=`<svg viewBox="0 0 600 600" width="${sz}" height="${sz}" style="display:block;overflow:visible">${gs}</svg>`;h+=`<div style="position:absolute;inset:0;transform:translateZ(${gz+gt/2}px);backface-visibility:hidden">${gsv}</div><div style="position:absolute;inset:0;transform:translateZ(${gz-gt/2}px) rotateY(180deg);backface-visibility:hidden;filter:brightness(.7)">${gsv}</div>`}
  // strap: solid leather (or steel links) with real thickness, curving back from the lugs like it would round a wrist
  if(cased&&!pk&&strap){const id=strap,W=204*k,th=(id==='nato'?10:id==='steel'?24:22)*k,EDGE={brown:'#2e1a0e',black:'#050505',tan:'#6b4a2a',oxblood:'#22070b',navy:'#0e1526',nato:'#3a3f44',steel:'#8d969d'}[id]||'#222',fill=`url(#str_${id})`;
@@ -440,10 +442,10 @@ function scene3D(o){const{old,nw,c,cased,ag,strap,sz}=o,M=METAL[c.metal],k=sz/60
   const zc=-T*.12;[0,180].forEach(rz=>{h+=`<div style="position:absolute;left:${sz/2}px;top:${sz/2}px;width:0;height:0;transform-style:preserve-3d;transform:rotateZ(${rz}deg) translate3d(${-W/2}px,${-205*k}px,${zc}px)">${chain()}</div>`})}
  // crown: tube out of the case, then a fluted (knurled) crown with a domed, ringed end cap
  if(cased){const cr=(pk?22:25)*k,cl=(pk?24:28)*k,tr0=9*k,tl0=10*k,x0=R-3*k,n=36,cw=2*Math.PI*cr/n+.8,tw=2*Math.PI*tr0/16+.8;let g='';
-  for(let i=0;i<16;i++){const a=i*360/16;g+=box(tl0+1,tw,`translateX(${x0+tl0/2}px) rotateX(${a}deg) translateZ(${tr0}px)`,gr+`linear-gradient(${base},${base})`).replace('<div ',`<div class="cn" data-a="${a}" data-f="1" `)}
-  const xc=x0+tl0+cl/2;for(let i=0;i<n;i++){const a=i*360/n;g+=box(cl,cw,`translateX(${xc}px) rotateX(${a}deg) translateZ(${cr}px)`,gr+`linear-gradient(to right,${dk},${base} 12%,${lt} 50%,${base} 88%,${dk})`).replace('<div ',`<div class="cn" data-a="${a}" data-f="${i%2?.62:1.12}" `)}
+  for(let i=0;i<16;i++){const a=i*360/16;g+=box(tl0+1,tw,`translateX(${x0+tl0/2}px) rotateX(${a}deg) translateZ(${tr0}px)`,G()+`linear-gradient(${base},${base})`).replace('<div ',`<div class="cn" data-a="${a}" data-f="1" `)}
+  const xc=x0+tl0+cl/2;for(let i=0;i<n;i++){const a=i*360/n;g+=box(cl,cw,`translateX(${xc}px) rotateX(${a}deg) translateZ(${cr}px)`,G()+`linear-gradient(to right,${dk},${base} 12%,${lt} 50%,${base} 88%,${dk})`).replace('<div ',`<div class="cn" data-a="${a}" data-f="${i%2?.62:1.12}" `)}
   g+=box(2*cr,2*cr,`translateX(${x0+tl0}px) rotateY(-90deg)`,dk,'border-radius:50%');
-  g+=box(2*cr,2*cr,`translateX(${x0+tl0+cl}px) rotateY(90deg)`,gr+`radial-gradient(circle at 42% 40%,${lt} 0 14%,${base} 26% 52%,${lt} 57%,${dk} 63%,${base} 67% 84%,${lt} 89%,${dk} 100%)`,'border-radius:50%').replace('<div ','<div class="cap" ');
+  g+=box(2*cr,2*cr,`translateX(${x0+tl0+cl}px) rotateY(90deg)`,G()+`radial-gradient(circle at 42% 40%,${lt} 0 14%,${base} 26% 52%,${lt} 57%,${dk} 63%,${base} 67% 84%,${lt} 89%,${dk} 100%)`,'border-radius:50%').replace('<div ','<div class="cap" ');
   h+=`<div style="position:absolute;inset:0;transform-style:preserve-3d;transform:rotateZ(${pk?-90:0}deg)">${g}</div>`}
  h+='</div>';st.innerHTML=h;
  const o3=st.querySelector('.o3'),fcs=[...st.querySelectorAll('.fd')],bds=[...st.querySelectorAll('.bd')].map(e=>[e,+e.dataset.a*Math.PI/180,+e.dataset.b]),cns=[...st.querySelectorAll('.cn')].map(e=>[e,+e.dataset.a*Math.PI/180,+e.dataset.f]),cap=st.querySelector('.cap'),lgs=[...st.querySelectorAll('.lg')].map(e=>{const[nx,ny]=e.dataset.n.split(',').map(Number);return[e,nx,ny]}),sh=st.querySelector('.sh3');
@@ -480,9 +482,9 @@ function flipAnim(apply){const sv=$('#sv');if(flipping)return;if(matchMedia('(pr
  flipping=true;SFX.play('place');const v0=view(),cased=v0==='front'||v0==='caseback',c=JOB(),M=METAL[c.metal],ag=cased?caseAge():0;
  const old=sv.innerHTML;let ok=true;try{apply()}catch(e){ok=false}const nw=sv.innerHTML;if(!ok){flipping=false;return}
  const host=sv.parentElement,hr=host.getBoundingClientRect(),r=sv.getBoundingClientRect(),sz=Math.min(r.width,r.height);
- const sc=scene3D({old,nw,c,cased,ag,strap:S.strap,sz}),st=sc.st;st.id='w3d';st.style.cssText+=`;position:absolute;left:${r.left-hr.left+(r.width-sz)/2}px;top:${r.top-hr.top+(r.height-sz)/2}px;z-index:3`;host.appendChild(st);sv.style.visibility='hidden';
+ const rev=v0==='caseback',sc=scene3D({old:rev?nw:old,nw:rev?old:nw,c,cased,ag,strap:S.strap,sz}),st=sc.st;st.id='w3d';st.style.cssText+=`;position:absolute;left:${r.left-hr.left+(r.width-sz)/2}px;top:${r.top-hr.top+(r.height-sz)/2}px;z-index:3`;host.appendChild(st);sv.style.visibility='hidden';
  const D=2800,t0=performance.now(),E=x=>{const e=x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;return e+.55*Math.sin(2*Math.PI*e)/(2*Math.PI)};
- const step=now=>{const p=Math.min(1,(now-t0)/D),th=Math.PI*Math.min(1,Math.max(0,E(p)));sc.set(th,14*Math.sin(th));
+ const step=now=>{const p=Math.min(1,(now-t0)/D),th0=Math.PI*Math.min(1,Math.max(0,E(p))),th=rev?Math.PI-th0:th0;sc.set(th,14*Math.sin(th));
   if(p<1)requestAnimationFrame(step);else{st.remove();sv.style.visibility='';flipping=false}};
  requestAnimationFrame(step)}
 
@@ -1248,19 +1250,22 @@ function watchSvg(c,t,sid){const sc=c.case==='round'?.92:1;const strap=c.strap==
  s+=caseSvg({...c,case:c.case==='cushion'?'cushion':'round'})+dialSvg(c)+handsSvg(c,t[0],t[1],t[2],{sid})+crystalSvg(false)+(c.crystal==='acrylic'?`<circle cx="300" cy="300" r="238" fill="none" stroke="#fff" stroke-opacity=".15" stroke-width="4"/>`:'')+'</g>';return s}
 const bsv=$('#bsv');
 function renderB(){AGE=0;bsv.innerHTML=watchSvg(B,nowT(),'bsec');
- $('#bopt').innerHTML=OPT.map(([k,l,ch])=>`<h4>${l}</h4><div class="seg">${ch.map(([v,n])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${(B[k]||'')===v}">${n}</button>`).join('')}</div>`).join('')+`<h4>Name on the dial</h4><input type="text" id="bName" maxlength="12" value="${esc(B.name)}"><div class="spec"><div><span class="mut">Parts cost</span><br><b>$${price(B).toLocaleString()}</b></div><button class="btn pri" id="bSave">Save to collection</button></div><p class="mut" style="margin:8px 0 0">The seconds hand steps at the real beat rate of the movement you pick: ${BPH[B.mvt]/3600} beats a second.</p>`;
+ $('#bopt').innerHTML=OPT.map(([k,l,ch])=>`<h4>${l}</h4><div class="seg">${ch.map(([v,n])=>`<button data-k="${k}" data-v="${v}" aria-pressed="${(B[k]||'')===v}">${n}</button>`).join('')}</div>`).join('')+`<h4>Name on the dial</h4><input type="text" id="bName" maxlength="12" value="${esc(B.name)}"><div class="spec"><div><span class="mut">Parts cost</span><br><b>$${price(B).toLocaleString()}</b></div>${(()=>{const due=bDue(),cash=loadStats().earn;return `<div><span class="mut">${editId?'To pay for the changes':'You pay'}</span><br><b>$${due.toLocaleString()}</b> <span class="mut">of $${cash.toLocaleString()} cash</span></div><button class="btn pri" id="bSave" ${due>cash?'disabled':''}>${due>cash?'Not enough cash':editId?'Build the changes':'Build it and add to collection'}</button>`+(editId?` <button class="btn" id="bNew">Design a new one instead</button>`:'')})()}</div><p class="mut" style="margin:8px 0 0">The seconds hand steps at the real beat rate of the movement you pick: ${BPH[B.mvt]/3600} beats a second.</p>`;
  renderColl()}
-$('#bopt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){B[b.dataset.k]=b.dataset.v;renderB()}if(b.id==='bSave'){const c=loadColl();c.unshift({...B,id:Date.now()});saveColl(c.slice(0,24));renderColl()}});
+$('#bopt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){B[b.dataset.k]=b.dataset.v;renderB()}if(b.id==='bNew'){editId=null;renderB();return}if(b.id==='bSave'){const due=bDue(),st=loadStats();if(due>st.earn){toast('Not enough cash to build this watch.');return}st.earn-=due;saveStats(st);showStats();const c=loadColl(),i=editId?c.findIndex(w=>w.id===editId):-1,{_paid,...w}=B,paid=Math.max(price(B),i>=0?(c[i].paid||0):0);if(i>=0)c[i]={...w,id:editId,paid};else c.unshift({...w,id:Date.now(),paid:price(B)});saveColl(c.slice(0,24));toast(due?`Built ${B.name||'your watch'} for $${due.toLocaleString()}.`:'Saved.');editId=null;renderB()}});
 $('#bopt').addEventListener('input',e=>{if(e.target.id==='bName'){B.name=e.target.value.toUpperCase().slice(0,12);bsv.innerHTML=watchSvg(B,nowT(),'bsec')}});
+let editId=null;
+// building costs real cash: a new watch costs its full parts price; changing one you built costs only what the new parts add over what you already paid
+function bDue(){if(editId){const w=loadColl().find(x=>x.id===editId);if(w)return Math.max(0,price(B)-(w.paid??price(w)))}return price(B)}
 function loadColl(){try{return JSON.parse(localStorage.getItem('wb-coll'))||[]}catch(e){return []}}
 function saveColl(c){try{localStorage.setItem('wb-coll',JSON.stringify(c))}catch(e){}}
-function renderColl(){const c=loadColl();$('#cgrid').innerHTML=c.length?c.map((w,i)=>`<div class="it"><svg viewBox="0 0 600 820">${watchSvg(w,[10,9,30])}</svg>${esc(w.name)}<br><span class="mut">$${price(w)}</span><br><button class="btn" data-load="${i}">Edit</button> <button class="btn" data-del="${i}">Remove</button></div>`).join(''):'<p class="mut">Nothing saved yet. Design a watch and save it here.</p>'}
-$('#cgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=loadColl();if(b.dataset.load){const{id,...w}=c[+b.dataset.load];B={...freshB(),...w};renderB();scrollTo({top:0,behavior:'smooth'})}if(b.dataset.del){c.splice(+b.dataset.del,1);saveColl(c);renderColl()}});
+function renderColl(){const c=loadColl();$('#cgrid').innerHTML=c.length?c.map((w,i)=>`<div class="it"><svg viewBox="0 0 600 820">${watchSvg(w,[10,9,30])}</svg>${esc(w.name)}<br><span class="mut">$${price(w)}</span><br><button class="btn" data-load="${i}">Edit</button> <button class="btn" data-del="${i}">${w.paid?`Scrap (+$${Math.round(w.paid/2)})`:'Remove'}</button></div>`).join(''):'<p class="mut">Nothing saved yet. Design a watch and save it here.</p>'}
+$('#cgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=loadColl();if(b.dataset.load){const{id,paid,...w}=c[+b.dataset.load];B={...freshB(),...w};editId=id;renderB();scrollTo({top:0,behavior:'smooth'})}if(b.dataset.del){const w=c[+b.dataset.del],back=Math.round((w.paid??0)/2);if(w.id===editId)editId=null;c.splice(+b.dataset.del,1);saveColl(c);if(back){const st=loadStats();st.earn+=back;saveStats(st);showStats();toast(`Scrapped for parts: +$${back.toLocaleString()}`)}renderB()}});
 function tickB(){if(mode==='bd'){const g=document.getElementById('bsec');if(g){const d=new Date(),bps=BPH[B.mvt]/3600,s=d.getSeconds()+Math.floor(d.getMilliseconds()/1000*bps)/bps;g.setAttribute('transform',`rotate(${R2(s*6)})`)}}requestAnimationFrame(tickB)}
 
 /* ---------- modes ---------- */
 function setMode(m){mode=m;$('#ws').style.display=m==='ws'?'grid':'none';$('#bd').style.display=m==='bd'?'grid':'none';$('#tWs').setAttribute('aria-current',m==='ws'?'page':'false');$('#tBd').setAttribute('aria-current',m==='bd'?'page':'false');if(m==='bd')renderB();const h=m==='bd'?'#builder':'#workshop';if(location.hash!==h)history.replaceState(null,'',h)}
-$('#tWs').onclick=()=>setMode('ws');$('#tBd').onclick=()=>setMode('bd');
+$('#tWs').onclick=()=>setMode('ws');$('#tBd').onclick=()=>{setMode('bd');renderB()};
 addEventListener('hashchange',()=>setMode(location.hash==='#builder'?'bd':'ws'));
 
 function start(d){setTimeout(applyUpg);$('#defs').innerHTML=DEFS+TEX.defs;if(!(d&&d.S))startIntro();S=d&&d.S?d.S:(()=>{try{const j=JSON.parse(localStorage.getItem('wb-job'));if(j&&j.parts&&j.reg)return {...j,tool:null}}catch(e){}return null})()||fresh();
