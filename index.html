@@ -347,7 +347,7 @@ const TEX=(()=>{let defs='';
   (g,r)=>{stains(g,r,6,300,300,220,30,90,'110,74,24,.12','70,44,14,.65',2.2);spots(g,r,300,300,300,300,.5,2.2,'20,14,8',0,.6);chunks(g,r,190,300,300,290,6,['#2a1d0e','#3b2a14','#1a120a','#5a4024','#6b5a3e','#4a3a22'],1);hairs(g,r,18,'210,202,188',.9,80)});
  // verdigris on brass
  make('tV',(u,v,L)=>{const m=cl((fbm(nB,u/30+4,v/30+6)-.55)*4.5);if(m>0)L.push([72,138,104,m*.8]);if(m>.5)L.push([150,196,170,(m-.5)*.6])});
- return {get defs(){return defs},urls,at(id,px){const key=id+px;if(!small[key]){const c=document.createElement('canvas');c.width=c.height=px;c.getContext('2d').drawImage(cvs[id],0,0,px,px);small[key]=c.toDataURL('image/png')}return small[key]}}})();
+ return {get defs(){return defs},urls,at(id,px){const key=id+px;if(!small[key]){const c=document.createElement('canvas');c.width=c.height=px;c.getContext('2d').drawImage(cvs[id],0,0,px,px);const d=atob(c.toDataURL('image/png').split(',')[1]),u=new Uint8Array(d.length);for(let i=0;i<d.length;i++)u[i]=d.charCodeAt(i);small[key]=URL.createObjectURL(new Blob([u],{type:'image/png'}))}return small[key]}}})();
 const PK=a=>[0,.78,.9,1][a]||0;
 // ---- 10-second restoration reel
 const REEL_IDS=['center','third','fourth','escape','barrel','tb','tb1','tb2','bb','bb1','bb2','bb3','click','ratchet','rs','crown','cws','pfork','pb','pb1','pb2','balance','cock','cks'];
