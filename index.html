@@ -165,6 +165,8 @@ main{max-width:1320px;margin:0 auto;padding:16px max(16px,2vw) 40px}
 
 .lcol{display:flex;flex-direction:column;gap:12px}
 #sideSv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.vpic{display:block;width:100%;background:none;border:0;padding:0;cursor:zoom-in;color:var(--ac);font:inherit;font-size:12px;font-weight:700}.vpic svg{transition:transform .2s}.vpic:hover svg{transform:scale(1.05)}
+.vwr{position:fixed;inset:0;z-index:70;background:radial-gradient(ellipse at 50% 40%,#33444f,#0d1216 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;touch-action:none;user-select:none}.vwr h3{margin:0;color:#f3eee2}.vwr>h3,.vwr>p,.vwr>.row{position:relative;z-index:2}.vwr .vst{position:relative;cursor:grab}.vwr .vst:active{cursor:grabbing}.vwr .row{gap:8px}
 .strapc{font:inherit;color:inherit;text-align:left;cursor:pointer}.strapc:hover{border-color:var(--ac)}.strapc svg{height:150px}
 .reel{position:fixed;inset:0;z-index:60;background:#0b0f12;display:grid;place-items:center;transition:opacity .4s}
 .reel.out{opacity:0}.reel svg{width:min(92vw,86vh);height:min(92vw,86vh)}
@@ -397,13 +399,10 @@ function sideSvg(){const c=JOB(),M=METAL[c.metal],v=view(),cased=v==='front'||v=
  if(ag)s+=`<g opacity="${PK(ag)}" pointer-events="none"><rect x="256" y="40" width="88" height="520" rx="26" fill="url(#tC)"/><rect x="340" y="68" width="18" height="464" rx="10" fill="url(#tC)"/></g>`;
  return s}
 let flipping=false;
-function flipAnim(apply){const sv=$('#sv');if(flipping)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){apply();return}
- flipping=true;SFX.play('place');const v0=view(),cased=v0==='front'||v0==='caseback',c=JOB(),M=METAL[c.metal],ag=cased?caseAge():0;
- const old=sv.innerHTML;let ok=true;try{apply()}catch(e){ok=false}const nw=sv.innerHTML;if(!ok){flipping=false;return}
- const host=sv.parentElement,hr=host.getBoundingClientRect(),r=sv.getBoundingClientRect(),sz=Math.min(r.width,r.height),k=sz/600;
- const R=(cased?262:236)*k,T=(cased?72:34)*k,pk=c.stop,base=cased?M.m:'#a9b0b6',dk=cased?M.d:'#6c7378',lt=cased?'#fff8e8':'#eef2f4';
+function scene3D(o){const{old,nw,c,cased,ag,strap,sz}=o,M=METAL[c.metal],k=sz/600,pk=c.stop;
+ const R=(cased?262:236)*k,T=(cased?72:34)*k,base=cased?M.m:'#a9b0b6',dk=cased?M.d:'#6c7378',lt=cased?'#fff8e8':'#eef2f4';
  const gr=ag?`linear-gradient(rgba(52,38,18,${(.12+.55*PK(ag)).toFixed(2)}),rgba(52,38,18,${(.12+.55*PK(ag)).toFixed(2)})),`:'';
- const st=document.createElement('div');st.id='w3d';st.style.cssText=`position:absolute;left:${r.left-hr.left+(r.width-sz)/2}px;top:${r.top-hr.top+(r.height-sz)/2}px;width:${sz}px;height:${sz}px;perspective:${Math.round(sz*3.2)}px;pointer-events:none;z-index:3`;
+ const st=document.createElement('div');st.className='w3d';st.style.cssText=`width:${sz}px;height:${sz}px;perspective:${Math.round(sz*3.2)}px;pointer-events:none`;
  const strip=h=>h.replace(/\sid="[^"]*"/g,'');
  const box=(w,h,tf,bg,extra='')=>`<div style="position:absolute;left:${(sz-w)/2}px;top:${(sz-h)/2}px;width:${w}px;height:${h}px;transform:${tf};background:${bg};backface-visibility:hidden;${extra}"></div>`;
  let h=`<div class="sh3" style="position:absolute;left:50%;top:94%;width:${sz*.8}px;height:${sz*.06}px;margin-left:${-sz*.4}px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent)"></div><div class="o3" style="position:absolute;inset:0;transform-style:preserve-3d">`;
@@ -426,7 +425,7 @@ function flipAnim(apply){const sv=$('#sv');if(flipping)return;if(matchMedia('(pr
   for(let e=0;e<P.length-1;e++){const[a,b]=[P[e],P[e+1]],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);let nx=-(b[1]-a[1])/len,ny=(b[0]-a[0])/len;if(nx*(mx-cx)+ny*(my-cy)<0){nx=-nx;ny=-ny}
    h+=box((len+1.5)*k,tl,`translate3d(${mx*k}px,${my*k}px,${zl}px) rotateZ(${ang}rad) rotateX(90deg)`,lw,'backface-visibility:visible').replace('<div ',`<div class="lg" data-n="${nx.toFixed(3)},${ny.toFixed(3)}" `)}}))}
  // strap: solid leather (or steel links) with real thickness, curving back from the lugs like it would round a wrist
- if(cased&&!pk&&S.strap){const id=S.strap,W=204*k,th=(id==='nato'?10:id==='steel'?24:22)*k,EDGE={brown:'#2e1a0e',black:'#050505',tan:'#6b4a2a',oxblood:'#22070b',navy:'#0e1526',nato:'#3a3f44',steel:'#8d969d'}[id]||'#222',fill=`url(#str_${id})`;
+ if(cased&&!pk&&strap){const id=strap,W=204*k,th=(id==='nato'?10:id==='steel'?24:22)*k,EDGE={brown:'#2e1a0e',black:'#050505',tan:'#6b4a2a',oxblood:'#22070b',navy:'#0e1526',nato:'#3a3f44',steel:'#8d969d'}[id]||'#222',fill=`url(#str_${id})`;
   const faceSvg=(L,back)=>{const lh=L/k;let g=`<rect width="204" height="${R2(lh+1)}" fill="${fill}"/>`;if(id==='steel'){for(let y=0;y<lh;y+=20)g+=`<line x1="0" y1="${y}" x2="204" y2="${y}" stroke="#6d757c"/>`}else if(id!=='nato'&&!back)g+=`<path d="M8,0V${R2(lh)}M196,0V${R2(lh)}" stroke="rgba(255,255,255,.28)" stroke-dasharray="6 6"/>`;if(back&&id!=='steel'&&id!=='nato')g+=`<rect width="204" height="${R2(lh+1)}" fill="#c9a77a" opacity=".55"/>`;return `<svg viewBox="0 0 204 ${R2(lh)}" width="${W}" height="${L+.6}" preserveAspectRatio="none" style="display:block">${g}</svg>`};
   const seg=(L,bend,shade,inner)=>{const e=th*.3;return `<div style="position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;transform:rotateX(${bend}deg)"><div style="position:absolute;left:0;top:${-L-e}px;width:${W}px;height:${L+e}px;transform:translateZ(${th/2}px);filter:brightness(${shade})">${faceSvg(L+e)}</div><div style="position:absolute;left:0;top:${-L}px;width:${W}px;height:${L}px;transform:translateZ(${-th/2}px) rotateY(180deg);filter:brightness(${shade*.8})">${faceSvg(L,true)}</div><div style="position:absolute;left:${-th/2}px;top:${-L-e}px;width:${th}px;height:${L+e+.6}px;transform:rotateY(-90deg);background:${EDGE};filter:brightness(${shade})"></div><div style="position:absolute;left:${W-th/2}px;top:${-L-e}px;width:${th}px;height:${L+e+.6}px;transform:rotateY(90deg);background:${EDGE};filter:brightness(${shade})"></div><div style="position:absolute;left:0;top:${-L}px;width:0;height:0;transform-style:preserve-3d">${inner}</div></div>`};
   const chain=()=>{let inner=`<div style="position:absolute;left:0;top:${-th/2}px;width:${W}px;height:${th}px;transform:rotateX(90deg);background:${EDGE}"></div>`;const n=9;for(let q=n;q>=1;q--)inner=seg(26*k,14,(1-.05*q).toFixed(2),inner);return seg(95*k,0,1,inner)};
@@ -438,19 +437,44 @@ function flipAnim(apply){const sv=$('#sv');if(flipping)return;if(matchMedia('(pr
   g+=box(2*cr,2*cr,`translateX(${x0+tl0}px) rotateY(-90deg)`,dk,'border-radius:50%');
   g+=box(2*cr,2*cr,`translateX(${x0+tl0+cl}px) rotateY(90deg)`,gr+`radial-gradient(circle at 42% 40%,${lt} 0 14%,${base} 26% 52%,${lt} 57%,${dk} 63%,${base} 67% 84%,${lt} 89%,${dk} 100%)`,'border-radius:50%').replace('<div ','<div class="cap" ');
   h+=`<div style="position:absolute;inset:0;transform-style:preserve-3d;transform:rotateZ(${pk?-90:0}deg)">${g}</div>`}
- h+='</div>';st.innerHTML=h;host.appendChild(st);sv.style.visibility='hidden';
+ h+='</div>';st.innerHTML=h;
  const o3=st.querySelector('.o3'),fcs=[...st.querySelectorAll('.fd')],bds=[...st.querySelectorAll('.bd')].map(e=>[e,+e.dataset.a*Math.PI/180,+e.dataset.b]),cns=[...st.querySelectorAll('.cn')].map(e=>[e,+e.dataset.a*Math.PI/180,+e.dataset.f]),cap=st.querySelector('.cap'),lgs=[...st.querySelectorAll('.lg')].map(e=>{const[nx,ny]=e.dataset.n.split(',').map(Number);return[e,nx,ny]}),sh=st.querySelector('.sh3');
- const D=2800,t0=performance.now(),E=x=>{const e=x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;return e+.55*Math.sin(2*Math.PI*e)/(2*Math.PI)};
  const L=[.42,-.5,.76];// light from upper left, toward the viewer
- const step=now=>{const p=Math.min(1,(now-t0)/D),th=Math.PI*Math.min(1,Math.max(0,E(p))),C=Math.cos(th),Sn=Math.sin(th),tilt=14*Sn,tr=tilt*Math.PI/180;
+ const set=(th,tilt)=>{const C=Math.cos(th),Sn=Math.abs(Math.sin(th)),tr=tilt*Math.PI/180;
   o3.style.transform=`translateZ(${-T/2}px) rotateX(${-tilt}deg) rotateY(${-th}rad) scale(${1-.04*Sn})`;
   // world normal of a band facet at angle a (object normal (sin a,-cos a,0)), after rotateY(th) then rotateX(-tilt)
   const lit=(nx,ny,nz)=>{const sn=Math.sin(-th),x1=nx*C+nz*sn,z1=-nx*sn+nz*C,y2=ny*Math.cos(tr)+z1*Math.sin(tr),z2=-ny*Math.sin(tr)+z1*Math.cos(tr);const d=Math.max(0,x1*L[0]+y2*L[1]+z2*L[2]);return .46+.85*d+(d>.9?.5*(d-.9)*10:0)};
   for(const[e,a,b]of bds){const cb=Math.cos(b);e.style.filter=`brightness(${lit(Math.sin(a)*cb,-Math.cos(a)*cb,Math.sin(b)).toFixed(2)})`}
   for(const[e,a,f]of cns){const ny=-Math.sin(a),nz=Math.cos(a);e.style.filter=`brightness(${(f*lit(pk?ny:0,pk?0:ny,nz)).toFixed(2)})`}if(cap)cap.style.filter=`brightness(${lit(pk?0:1,pk?-1:0,0).toFixed(2)})`;
   lgs.forEach(([e,nx,ny])=>e.style.filter=`brightness(${lit(nx,ny,0).toFixed(2)})`);
-  fcs[0].style.opacity=(.5*(1-Math.max(0,C))).toFixed(2);fcs[1].style.opacity=(.5*(1-Math.max(0,-C))).toFixed(2);
-  sh.style.transform=`scaleX(${(.45+.55*Math.abs(C)).toFixed(3)})`;
+  fcs[0].style.opacity=(.5*(1-Math.max(0,C))).toFixed(2);fcs[1].style.opacity=(.5*(1-Math.max(0,-C))).toFixed(2);sh.style.transform=`scaleX(${(.45+.55*Math.abs(C)).toFixed(3)})`};
+ return {st,set}}
+// display case viewer: the owned watch, big, as the same 3D model; drag to turn it, scroll or pinch to zoom
+function viewWatch(v){if(!v)return;const c={crystal:'acrylic',mvt:'hand17',sec:'small',...v[4]},keepAGE=AGE;AGE=0;const d=new Date(),t=[d.getHours()%12,d.getMinutes(),d.getSeconds()];
+ const front=caseSvg(c,{age:0})+dialSvg(c,{})+handsSvg(c,...t,{})+crystalSvg(false);
+ const back=caseSvg(c,{back:true,age:0})+`<circle cx="300" cy="300" r="248" fill="url(#cs)" stroke="#6d757c" stroke-width="2"/>${[230,200,120].map(r=>`<circle cx="300" cy="300" r="${r}" fill="none" stroke="#7d858c" stroke-width="1" opacity=".6"/>`).join('')}<text x="300" y="270" text-anchor="middle" font-family="Archivo,sans-serif" font-size="16" letter-spacing="4" fill="#5d656c">${c.metal==='steel'?'STAINLESS STEEL':'18K GOLD'}</text><text x="300" y="300" text-anchor="middle" font-family="Archivo,sans-serif" font-size="13" letter-spacing="3" fill="#5d656c">No ${100000+((v[3]*7919)%900000)}</text><text x="300" y="330" text-anchor="middle" font-family="Cormorant Garamond,serif" font-weight="700" font-size="22" letter-spacing="3" fill="#5d656c">${esc(c.name||'')}</text>`;
+ AGE=keepAGE;const sz=Math.round(Math.min(innerWidth*.7,(innerHeight-150)/1.5,620)),sc=scene3D({old:front,nw:back,c,cased:true,ag:0,strap:c.strap,sz});
+ const w=document.createElement('div');w.className='vwr';w.setAttribute('role','dialog');w.setAttribute('aria-label',v[1]);
+ w.innerHTML=`<h3>${esc(v[1])}</h3><p class="mut" style="margin:0">${esc(v[2])} Drag to turn it. Scroll to zoom.</p><div class="vst"></div><div class="row"><button class="btn" data-a="front">Dial</button><button class="btn" data-a="side">Side</button><button class="btn" data-a="back">Caseback</button><button class="btn" data-a="spin">Spin</button><button class="btn pri" data-a="x">Close</button></div>`;
+ const stg=w.querySelector('.vst');stg.style.width=sz+'px';stg.style.height=Math.round(sz*1.5)+'px';sc.st.style.marginTop=Math.round(sz*.25)+'px';stg.appendChild(sc.st);document.body.appendChild(w);SFX.play('place');
+ let th=-.5,tl=12,vt=0,zoom=1,auto=true,drag=null,goal=null,raf2=0;
+ const draw=()=>{sc.set(th,tl);sc.st.style.transform=`scale(${zoom})`};
+ const loop=()=>{if(drag){}else if(goal){th+=(goal[0]-th)*.12;tl+=(goal[1]-tl)*.12;if(Math.abs(goal[0]-th)<.002&&Math.abs(goal[1]-tl)<.05)goal=null}else if(auto)th+=.006;else if(Math.abs(vt)>.0004){th+=vt;vt*=.94}draw();raf2=requestAnimationFrame(loop)};
+ const near=a=>{const n=Math.round((th-a)/(2*Math.PI));return a+n*2*Math.PI};
+ stg.onpointerdown=e=>{stg.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,t:th,l:tl,lx:e.clientX};auto=false;goal=null;vt=0};
+ stg.onpointermove=e=>{if(!drag)return;th=drag.t-(e.clientX-drag.x)*.008;tl=Math.max(-70,Math.min(70,drag.l-(e.clientY-drag.y)*.25));vt=-(e.clientX-drag.lx)*.008;drag.lx=e.clientX};
+ stg.onpointerup=stg.onpointercancel=()=>{drag=null};
+ stg.onwheel=e=>{e.preventDefault();zoom=Math.max(.6,Math.min(1.8,zoom*(e.deltaY<0?1.08:1/1.08)))};
+ const close=()=>{cancelAnimationFrame(raf2);removeEventListener('keydown',key);w.remove()},key=e=>{if(e.key==='Escape')close()};addEventListener('keydown',key);
+ w.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='x')return close();auto=a==='spin';vt=0;if(a==='front')goal=[near(0),8];if(a==='back')goal=[near(Math.PI),8];if(a==='side')goal=[near(Math.PI/2),10]};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)auto=false;draw();raf2=requestAnimationFrame(loop)}
+function flipAnim(apply){const sv=$('#sv');if(flipping)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){apply();return}
+ flipping=true;SFX.play('place');const v0=view(),cased=v0==='front'||v0==='caseback',c=JOB(),M=METAL[c.metal],ag=cased?caseAge():0;
+ const old=sv.innerHTML;let ok=true;try{apply()}catch(e){ok=false}const nw=sv.innerHTML;if(!ok){flipping=false;return}
+ const host=sv.parentElement,hr=host.getBoundingClientRect(),r=sv.getBoundingClientRect(),sz=Math.min(r.width,r.height);
+ const sc=scene3D({old,nw,c,cased,ag,strap:S.strap,sz}),st=sc.st;st.id='w3d';st.style.cssText+=`;position:absolute;left:${r.left-hr.left+(r.width-sz)/2}px;top:${r.top-hr.top+(r.height-sz)/2}px;z-index:3`;host.appendChild(st);sv.style.visibility='hidden';
+ const D=2800,t0=performance.now(),E=x=>{const e=x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;return e+.55*Math.sin(2*Math.PI*e)/(2*Math.PI)};
+ const step=now=>{const p=Math.min(1,(now-t0)/D),th=Math.PI*Math.min(1,Math.max(0,E(p)));sc.set(th,14*Math.sin(th));
   if(p<1)requestAnimationFrame(step);else{st.remove();sv.style.visibility='';flipping=false}};
  requestAnimationFrame(step)}
 
@@ -491,7 +515,7 @@ function shopHtml(){const st=loadStats(),o=st.own||[];const card=(id,n,d,c,extra
  return `<div class="row" style="justify-content:space-between"><h3>Shop</h3><b style="font-size:20px">Cash: $${st.earn}</b></div><p class="mut" style="margin-top:0">Spend what you earn on the bench, the shop, and watches of your own.</p>
  <h4>Tools and bench</h4><div class="ups">${UPG.filter(u=>u[4]!=='shop').map(u=>card(...u)).join('')}</div>
  <h4>The shop</h4><div class="ups">${UPG.filter(u=>u[4]==='shop').map(u=>card(...u)).join('')}</div>
- <h4>Your display case</h4><p class="mut" style="margin-top:0">Restored vintage pieces from the trade. They're yours to keep, and they show here.</p><div class="ups">${VIT.map(v=>card(v[0],v[1],v[2],v[3],`<svg viewBox="0 0 600 820" aria-hidden="true">${watchSvg({crystal:'acrylic',mvt:'hand17',...v[4]},[10,9,30])}</svg>`)).join('')}</div>
+ <h4>Your display case</h4><p class="mut" style="margin-top:0">Restored vintage pieces from the trade. They're yours to keep. Tap a watch you own to see it up close and turn it in 3D.</p><div class="ups">${VIT.map(v=>{const have=o.includes(v[0]),pic=`<svg viewBox="0 0 600 820" aria-hidden="true">${watchSvg({crystal:'acrylic',mvt:'hand17',...v[4]},[10,9,30])}</svg>`;return card(v[0],v[1],v[2],v[3],have?`<button class="vpic" data-view="${v[0]}" aria-label="View ${esc(v[1])} up close">${pic}<span>Tap to view</span></button>`:pic)}).join('')}</div>
  <div class="row" style="margin-top:14px"><button class="btn" id="shopX">Back to the bench</button></div>`}
 function awardsHtml(){const st=loadStats(),A=st.ach||{},n=Object.keys(A).length;return `<div class="row" style="justify-content:space-between"><h3>Awards</h3><b>${n} of ${AWD.length}</b></div><div class="aws">${AWD.map(a=>`<div class="aw${A[a[0]]?' got':''}"><span class="medal" aria-hidden="true">${A[a[0]]?'🏅':'○'}</span><div><b>${a[1]}</b><p>${a[2]}${a[3]?` Reward $${a[3]}.`:''}</p></div></div>`).join('')}</div><div class="row" style="margin-top:14px"><button class="btn" id="shopX">Back to the bench</button></div>`}
 
@@ -1129,7 +1153,7 @@ function openOv(k){ov.classList.add('on');cancelAnimationFrame(raf);
   if(S.clean){tick('ru');tick('mc');handPart()}
   ov.querySelectorAll('.jar').forEach(b=>b.onclick=()=>{if(busy)return;const j=+b.dataset.j;if(j<seq)return;if(j!==seq){S.cleanBad++;return penal(5,JARS[seq][2])}busy=true;SFX.play('hum');const bar=$('#cBar');bar.style.transition='none';bar.style.width='0';void bar.offsetWidth;bar.style.transition='';bar.style.width='100%';say(JARS[j][3]);
    setTimeout(()=>{busy=false;b.classList.add('dn');seq++;if(seq===JARS.length){S.clean=true;note('Cleaned: solution, two rinses, heated dry. Case and caseback scrubbed in the ultrasonic.'+(S.dialRuined?' Dial damaged in the machine.':''));say('Parts come out bright and dry. Every bit of grime and old oil is gone.','ok');tick('mc');render();handPart()}},matchMedia('(prefers-reduced-motion:reduce)').matches?100:1400)})}
- if(k==='shop'||k==='awards'){ov.innerHTML=k==='shop'?shopHtml():awardsHtml();ov.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shopX'){ov.onclick=null;closeOv();return}const id=b.dataset.buy;if(id){const it=UPG.find(u=>u[0]===id)||VIT.find(v=>v[0]===id);const st=loadStats();st.own=st.own||[];if(st.own.includes(id)||st.earn<it[3])return;st.earn-=it[3];st.own.push(id);saveStats(st);showStats();applyUpg();SFX.play('place');award(VIT.includes(it)?'vit':'buy');ov.innerHTML=shopHtml()}};return}
+ if(k==='shop'||k==='awards'){ov.innerHTML=k==='shop'?shopHtml():awardsHtml();ov.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shopX'){ov.onclick=null;closeOv();return}if(b.dataset.view){viewWatch(VIT.find(v=>v[0]===b.dataset.view));return}const id=b.dataset.buy;if(id){const it=UPG.find(u=>u[0]===id)||VIT.find(v=>v[0]===id);const st=loadStats();st.own=st.own||[];if(st.own.includes(id)||st.earn<it[3])return;st.earn-=it[3];st.own.push(id);saveStats(st);showStats();applyUpg();SFX.play('place');award(VIT.includes(it)?'vit':'buy');ov.innerHTML=shopHtml()}};return}
  if(k==='strap'&&S.plateDone===undefined){const J=JJ(),pw=PLWANT[S.jv%JOBS.length]??'',pn=PLATES.find(x=>x[0]===pw);const pv=m=>{const c={...JOB(),metal:m&&m!=='polish'?m:J.metal};return `<svg viewBox="0 -40 600 680" aria-hidden="true">${c.stop?'':strapSvg(S.strap||'')}${caseSvg(c,{age:0})}${dialSvg(c,{})}${handsSvg(c,10,10,30,{})}</svg>`};
   ov.innerHTML=`<h3>Plating bench</h3><p><b>${esc(J.client)}:</b> ${pw?`“While it’s with you, could you do the case? ${pn[1]}, please.”`:'“Keep the case original, please. No plating.”'}</p><p class="mut" style="margin-top:0">The customer pays for the service they asked for. You pay for the materials. Do something they didn’t ask for and you pay for all of it.</p><div class="ups">${PLATES.map(x=>`<button class="up strapc" data-pl="${x[0]}">${pv(x[0])}<b>${x[1]}</b><p>${x[2]} ${x[3]?`Price $${x[3]}, materials $${x[4]}.`:''}</p></button>`).join('')}</div>`;
   ov.onclick=e=>{const b=e.target.closest('[data-pl]');if(!b)return;ov.onclick=null;const x=PLATES.find(y=>y[0]===b.dataset.pl);S.plateDone=x[0];S.plateOk=x[0]===pw;S.plateNet=x[0]?(S.plateOk?x[3]-x[4]:-x[4]):0;if(x[0]&&x[0]!=='polish')S.plate=x[0];SFX.play('hum');
