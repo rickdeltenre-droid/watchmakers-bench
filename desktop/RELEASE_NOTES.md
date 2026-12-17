@@ -1,5 +1,7 @@
 Test build of Watchmaker's Bench as a Windows app.
 
+**New in this version:** watches now have polished metal reflections, faceted hands, soft shadows, a domed crystal and textured straps. Installing it over an older version keeps your progress.
+
 **Easiest way: the installer**
 1. Download `Watchmakers-Bench-Setup-….exe` below and open it.
 2. Windows may show a blue box saying "Windows protected your PC". This happens because the game isn't signed yet. Click **More info**, then **Run anyway**.
