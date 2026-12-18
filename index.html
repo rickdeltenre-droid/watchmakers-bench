@@ -918,7 +918,6 @@ const TOOLS=[
  ['cp','Cannon pinion remover','<path d="M20,6 L30,46 L32,56 M44,6 L34,46 L32,56" fill="none" stroke="#bcc3c9" stroke-width="5" stroke-linecap="round"/><rect x="16" y="4" width="8" height="18" rx="3" fill="#b8202f"/><rect x="40" y="4" width="8" height="18" rx="3" fill="#b8202f"/>'],
  ['fc','Finger cots','<rect x="12" y="14" width="16" height="38" rx="8" fill="#f2e6cf" stroke="#c8b48f"/><rect x="34" y="10" width="16" height="42" rx="8" fill="#f2e6cf" stroke="#c8b48f"/>'],
  ['pw','Pegwood','<path d="M26,58 L30,6 L34,6 L38,58Z" fill="#d8b77c" stroke="#9c7b45"/><path d="M30,6 L32,0 L34,6" fill="#c49d5a"/>'],
- ['ib','Shock spring tool','<rect x="28" y="18" width="8" height="40" rx="3" fill="#2f6f9f" stroke="#1b4563"/><path d="M30,18 L31,6 L33,6 L34,18Z" fill="#d6b25e"/><path d="M31,6 L30,2 M33,6 L34,2" stroke="#d6b25e" stroke-width="1.6"/><rect x="28" y="30" width="8" height="2" fill="#9fc6e0"/>'],
  ['bl','Air blower','<ellipse cx="32" cy="40" rx="16" ry="18" fill="#c7212f"/><rect x="29" y="4" width="6" height="22" fill="#e7e9eb"/>'],
  ['oi','Oiler and oil pots','<circle cx="20" cy="46" r="12" fill="#3a3f44"/><circle cx="20" cy="46" r="7" fill="#d8c06a" opacity=".8"/><path d="M40,58 L46,10 L49,10 L45,58Z" fill="#c6cdd3"/><rect x="40" y="36" width="8" height="22" rx="2" fill="#1d3f7a"/>'],
  ['ro','Rodico','<path d="M14,36 q4,-18 18,-16 q16,0 18,14 q2,14 -16,16 q-18,2 -20,-14Z" fill="#41b9b1"/><path d="M22,32 q8,-6 16,-2" stroke="#7fe0d8" fill="none" stroke-width="2"/>'],
@@ -1009,7 +1008,7 @@ function makeSteps(J){const ST=J.stop,L=[
  F('back','Turn the movement over','Flip the movement in the holder to the train side.'),
  W('sd12','cks','rm','Unscrew the balance cock','Remove the single balance cock screw.','The balance is the heart of the watch. From here on, slow hands.',{st:3}),
  W('tw5','cock','rm','Lift out the balance','Lift the cock: the balance comes with it, hanging by the hairspring. Turn it over and set it down on its back.','Antimagnetic tweezers only near the hairspring. One kink in it and the watch will never keep time.',{after:()=>rm('balance'),ok:'Balance and cock are out, resting upside down under a dust cover.'}),
-  ...(J.stop?[]:[P('shock','Take out the shock jewels','Open each lyre spring and lift out the jewel setting: the upper one in the balance cock, the lower one in the mainplate.','The balance pivots run in shock-protected jewels held down by little lyre springs. Old oil dries between the cap jewel and the hole jewel, and only taking them out gets it clean.')]),
+
  W('sd08','pb1 pb2','rm','Unscrew the pallet bridge','Remove both pallet bridge screws.','These are tiny. A blade that fits the slot exactly will not slip.'),
  W(TW,'pb','rm','Lift off the pallet bridge','Lift it straight up.','Watch for the pallet fork staying in place underneath.'),
  W(TW,'pfork','rm','Lift out the pallet fork','Hold it by the body, not the jewelled stones.','The stones are set in shellac. Grabbing them can chip a stone or crack the shellac.'),
@@ -1043,7 +1042,7 @@ function makeSteps(J){const ST=J.stop,L=[
  W('sd08','pb1 pb2','add','Screw down the pallet bridge','Fit both tiny screws.','Gently: these strip easily.'),
  W('sd14','rs','none','Put on a little power','Turn the ratchet screw a few clicks, then nudge the fork.','With a little power the fork should snap from banking pin to banking pin. If it is lazy, something is binding.',{ok:'The fork snaps crisply bank to bank.'}),
  W('oi','pfork','none','Oil the pallet stones','Pick the right lubricant for the exit stone.','One tiny drop on the exit stone impulse face. The escape wheel carries it round to the other teeth.',{oil:'9415'}),
- ...(J.stop?[W('oi','bj','none','Oil the balance jewels','Pick the right oil for the shock jewels.','Pop out each cap jewel, put a tiny drop on its face, and refit it. The drop should cover about half the cap jewel.',{oil:'9010'})]:[P('shockOil','Oil and refit the shock jewels','Oil each cap jewel, set its hole jewel back on, then lock it in under its lyre spring.','A drop that covers about half the cap jewel. The oil sits between the two jewels by capillary action, right where the pivot tip runs.')]),
+ W('oi','bj','none','Oil the balance jewels','Pick the right oil for the shock jewels.','Pop out each cap jewel, put a tiny drop on its face, and refit it. The drop should cover about half the cap jewel.',{oil:'9010'}),
  W('tw5','cock','add','Fit the balance','Hold the cock, let the balance hang and guide the impulse jewel into the fork horns.','Lower it until the pivot drops into its jewel. Never push.',{after:()=>add('balance')}),
  W('sd12','cks','add','Screw down the balance cock','Fit the screw.','Watch the balance as you tighten.',{after:()=>{S.tick=true},ok:'The balance springs to life. It is ticking.'}),
  F('dial','Turn the movement over','Flip the movement in the holder to the dial side.',{st:6}),
@@ -1087,7 +1086,7 @@ function makeSteps(J){const ST=J.stop,L=[
    W('pw','cwh','none','Test start, stop and reset','Step the column wheel with pegwood: start, stop, reset, ten times over.','The hand must start without a jump, stop dead, and snap to zero every time.',{ok:'Start, stop, reset: crisp every time, and the hand lands exactly on zero.'}));}
  if(ST){L.forEach(x=>{if(x.title==='Fit the hands'){x.txt='Press the large seconds hand on at exactly zero, then the minute counter hand at zero.';x.ok='Both hands set at zero and checked through reset.'}if(x.title==='Lift the hands'){x.txt='Press the two hand levers down evenly under the large seconds hand, then the minute counter hand.';x.ok='Seconds hand and minute counter hand are off and in a covered dish.'}});}
  // parts this job uses, taken from the drawer as you reach the step
- {const tag=(t,p)=>{const x=L.find(y=>y.title===t);if(x)x.need=p};tag('Run the cleaning machine','fluid');tag('Oil the train jewels','oil');if(J.staff){tag('Oil the balance jewels','staff');tag('Oil and refit the shock jewels','staff')}if(J.dive)tag('Press the dive bezel back on','gasket');if(J.newCrystal){const x=L.find(y=>y.title==='Polish the crystal');Object.assign(x,{t:['pr'],title:'Fit a new crystal',txt:'Press the new domed acrylic crystal in with the case and crystal press.',why:'The old one is past saving: polish would only take off the top layer. Size it to the bezel, then press it home evenly.',need:'crystal',ok:'New crystal pressed in, crystal clear. Time set to now.'})}}
+ {const tag=(t,p)=>{const x=L.find(y=>y.title===t);if(x)x.need=p};tag('Run the cleaning machine','fluid');tag('Oil the train jewels','oil');if(J.staff){tag('Oil the balance jewels','staff')}if(J.dive)tag('Press the dive bezel back on','gasket');if(J.newCrystal){const x=L.find(y=>y.title==='Polish the crystal');Object.assign(x,{t:['pr'],title:'Fit a new crystal',txt:'Press the new domed acrylic crystal in with the case and crystal press.',why:'The old one is past saving: polish would only take off the top layer. Size it to the bezel, then press it home evenly.',need:'crystal',ok:'New crystal pressed in, crystal clear. Time set to now.'})}}
  L[0].ok=J.look;{const c=L.find(x=>x.title==='Open the snap-on caseback');c.ok=['The caseback pops off. Dull dried oil at every jewel.','The caseback pops off. Inside: thick brown dried oil, dust and the first rust blooming on the steel parts.','The caseback pops off and a smell of damp comes out. A tide line runs across the movement, the steel is rusted and the brass has green verdigris. This one has been underwater.','The caseback pops off and a smell of damp comes out. A tide line runs across the movement, the steel is rusted and the brass has green verdigris. This one has been underwater.'][J.age]}
  return L}
 let STEPS=makeSteps(JOBS[0]);
@@ -1511,6 +1510,6 @@ window.__wb={get S(){return S},get STEPS(){return STEPS},hit,openOv,next,caseSvg
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 17 Dec, 5:30 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 17 Dec, 5:50 PM</div>
 </body>
 </html>
