@@ -724,7 +724,15 @@ function diveBezel(c,o){const M=METAL[c.metal],k=o.age?PK(o.age):0,lu=o.age?'#cd
  s+=`<circle cx="300" cy="300" r="${RI}" fill="none" stroke="url(#shine)" stroke-width="${WI}" opacity=".16"/><circle cx="300" cy="300" r="205" fill="none" stroke="#000" stroke-width="3" opacity=".45"/><circle cx="300" cy="300" r="249.5" fill="none" stroke="#fff" stroke-width="1" opacity=".18"/>`;
  let t='';for(let m=1;m<60;m++){const a=m*Math.PI/30-Math.PI/2;if(m%10===0){const[x,y]=pol(300,300,RI-1,a);t+=`<text x="${R2(x)}" y="${R2(y)}" transform="rotate(${m*6} ${R2(x)} ${R2(y)})" text-anchor="middle" dominant-baseline="central" font-family="Archivo,sans-serif" font-weight="800" font-size="31" letter-spacing="-.5" fill="${ink}">${m}</text>`}else if(m%5===0){const[x1,y1]=pol(300,300,247,a),[x2,y2]=pol(300,300,211,a);t+=`<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${ink}" stroke-width="6.5"/>`}else if(m<15||c.ins==='mil'){const[x1,y1]=pol(300,300,247,a),[x2,y2]=pol(300,300,234,a);t+=`<line x1="${R2(x1)}" y1="${R2(y1)}" x2="${R2(x2)}" y2="${R2(y2)}" stroke="${ink}" stroke-width="2.6"/>`}}
  s+=t+`<path d="M300,94 L277,52 L323,52Z" fill="${ink}" stroke="${M.d}" stroke-width=".8" stroke-linejoin="round"/><circle cx="300" cy="64" r="7" fill="${M.g}" stroke="${M.d}" stroke-width="1"/><circle cx="300" cy="64" r="5" fill="${lu}"/>`;
- if(o.age)s+=`<circle cx="300" cy="300" r="250" fill="none" stroke="#efe9da" stroke-width="5" opacity="${R2(.25+.45*k)}" stroke-dasharray="3 5 9 4 2 7"/><circle cx="300" cy="300" r="${RI}" fill="none" stroke="url(#tC)" stroke-width="${WI+2}" opacity="${R2(.5*k)}"/><circle cx="300" cy="300" r="${RI}" fill="none" stroke="#fff" stroke-width="${WI}" opacity="${R2(.04+.06*k)}" stroke-dasharray="1 9 2 14"/>`;
+ if(o.age){const A=`cx="300" cy="300" fill="none"`;let g='';
+  g+=`<circle ${A} r="231" stroke="#2e2210" stroke-width="62" opacity="${R2(.1+.26*k)}"/>`;
+  g+=`<circle ${A} r="231" stroke="url(#tC)" stroke-width="62" opacity="${R2(Math.min(1,1.05*k))}"/>`;
+  if(c.metal==='steel'&&o.age>=2)g+=`<circle ${A} r="256" stroke="url(#tR)" stroke-width="13" opacity="${o.age>=3?.6:.35}"/><circle ${A} r="202" stroke="url(#tR)" stroke-width="7" opacity="${o.age>=3?.55:.3}"/>`;
+  g+=`<circle ${A} r="256" stroke="#3b2c16" stroke-width="12" opacity="${R2(.2+.4*k)}" stroke-dasharray="2 1.2 1 2.4"/>`;
+  g+=`<circle ${A} r="204.5" stroke="#4a3a20" stroke-width="5" opacity="${R2(.35+.4*k)}" stroke-dasharray="14 3 6 9 22 4"/><circle ${A} r="249" stroke="#5a4628" stroke-width="3.5" opacity="${R2(.3+.4*k)}" stroke-dasharray="9 5 17 3 4 8"/>`;
+  let sp='';for(let n=0;n<40+60*k;n++){const an=n*2.399,rr=208+((n*37)%40),[x,y]=pol(300,300,rr,an);sp+=`<circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(1+(n*13%7)/3)}" fill="${n%3?'#3a2c18':'#d8cfb8'}" opacity="${R2(.25+.35*k)}"/>`}
+  g+=sp+`<circle ${A} r="250" stroke="#efe9da" stroke-width="4" opacity="${R2(.2+.35*k)}" stroke-dasharray="3 5 9 4 2 7"/>`;
+  s+=g}
  return `<g pointer-events="none">${s}</g>`}
 function bezelGems(c,o){const M=METAL[c.metal],n=72,miss=c.miss||[];let s=`<circle cx="300" cy="300" r="253" fill="none" stroke="${M.d}" stroke-width="21"/><circle cx="300" cy="300" r="253" fill="none" stroke="${M.e||M.m}" stroke-width="18"/>`;
  for(let i=0;i<n;i++){const[x,y]=pol(300,300,253,i*2*Math.PI/n-Math.PI/2);s+=gemSvg(x,y,8.6,c.bz,M,{empty:miss.includes(i),noProng:true,spk:!o.age&&i%9===2?(i*.37)%3:0})}
@@ -1503,6 +1511,6 @@ window.__wb={get S(){return S},get STEPS(){return STEPS},hit,openOv,next,caseSvg
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 17 Dec, 4:58 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 17 Dec, 5:30 PM</div>
 </body>
 </html>
