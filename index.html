@@ -193,7 +193,26 @@ body.calm .cueR,body.calm .cueUp,body.calm .cueShd,body.calm .cuePress,body.calm
 .intro .it p{margin:8px 0 0;font-size:17px;color:#e6d3ad;text-shadow:0 1px 10px rgba(0,0,0,.7)}
 .intro .ib{position:absolute;right:16px;bottom:16px;display:flex;gap:8px}
 .intro .ib button{background:rgba(10,12,14,.7);border:1px solid rgba(255,255,255,.25);color:#f6ead2;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:600}
-.intro .go{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);background:#e8c070;color:#1d150a;border:0;border-radius:999px;padding:16px 30px;font-size:18px;font-weight:800;min-height:56px;box-shadow:0 10px 40px rgba(232,192,112,.35)}
+#ifilm{position:absolute;inset:0;overflow:hidden;background:#000}
+#ifilm .sh{position:absolute;inset:-8%;opacity:0;will-change:transform,opacity;transform-origin:50% 50%}
+#ifilm .ly{position:absolute;inset:0}#ifilm .ly svg{position:absolute;inset:0;width:100%;height:100%}
+#shA0{filter:blur(9px) brightness(.62) saturate(1.1)}#shA1{-webkit-mask-image:radial-gradient(ellipse 42% 46% at 50% 52%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 42% 46% at 50% 52%,#000 55%,transparent 100%)}
+#shB0{filter:blur(10px) brightness(.8)}#shB1{-webkit-mask-image:radial-gradient(ellipse 70% 75% at 50% 50%,#000 60%,rgba(0,0,0,.35) 100%);mask-image:radial-gradient(ellipse 70% 75% at 50% 50%,#000 60%,rgba(0,0,0,.35) 100%)}#shB0{z-index:2}
+#ifilm .fxl{position:absolute;inset:0;pointer-events:none}
+#iLeak{background:radial-gradient(ellipse 55% 70% at 12% 20%,rgba(255,170,80,.55),transparent 70%);mix-blend-mode:screen}
+#iGrade{background:linear-gradient(160deg,rgba(255,180,90,.28),rgba(20,60,80,.32));mix-blend-mode:soft-light}
+#iVig{background:radial-gradient(ellipse 75% 70% at 50% 50%,transparent 45%,rgba(0,0,0,.85) 100%)}
+#iDust i{position:absolute;left:0;top:0;border-radius:50%;background:rgba(255,226,170,.55);filter:blur(1.2px)}
+#iGrain{position:absolute;inset:0;width:100%;height:100%;opacity:.07;mix-blend-mode:overlay;pointer-events:none}
+#ifilm .lb{position:absolute;left:0;right:0;height:9vh;background:#000}#ifilm .lb.t{top:0}#ifilm .lb.b{bottom:0}
+#iBlack{background:#000}
+#ifilm .tag{position:absolute;right:6vw;bottom:13vh;max-width:38vw;text-align:right;color:#f1e4c8;opacity:0;pointer-events:none;font-family:'Cormorant Garamond',serif;text-shadow:0 2px 18px rgba(0,0,0,.8)}
+#ifilm .tag span{display:block;font-size:clamp(22px,3vw,34px);font-style:italic;letter-spacing:.02em}#ifilm .tag small{display:block;margin-top:6px;font:500 13px/1.4 Archivo,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#cdb98f}
+.intro .it{top:50%!important;transform:translateY(-50%)}
+.intro .it h2{text-shadow:0 2px 24px rgba(0,0,0,.95),0 0 60px rgba(0,0,0,.8)!important;font-weight:500!important;text-transform:uppercase;letter-spacing:.32em!important;font-size:clamp(26px,4.4vw,52px)!important}
+.intro .it h2::after{content:'';display:block;width:120px;height:1px;margin:18px auto 0;background:linear-gradient(90deg,transparent,#d9b468,transparent)}
+.intro .it p{font:500 12px/1.4 Archivo,sans-serif!important;letter-spacing:.32em;text-transform:uppercase;color:#cdb98f!important}
+.intro .go{position:absolute;left:50%;top:68%;transform:translate(-50%,-50%);background:#e8c070;color:#1d150a;border:0;border-radius:999px;padding:16px 30px;font-size:18px;font-weight:800;min-height:56px;box-shadow:0 10px 40px rgba(232,192,112,.35)}
 .intro.out{opacity:0;pointer-events:none}
 
 .lcol{display:flex;flex-direction:column;gap:12px}
@@ -331,7 +350,7 @@ body.up-lamp .bench{box-shadow:inset 0 0 80px rgba(0,0,0,.35),inset 0 0 0 9999px
 </section>
 </main>
 
-<div class="intro" id="intro" hidden><svg id="isv" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="it" id="iTitle"><h2>Watchmaker's Bench</h2><p>A small repair shop, an old watch, a quiet evening</p></div><button class="go" id="iGo">Enter the shop</button><div class="ib"><button id="iMute" hidden>Music on</button><button id="iSkip">Skip intro</button></div></div>
+<div class="intro" id="intro" hidden><svg id="isv" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="it" id="iTitle" style="z-index:3"><h2>Watchmaker's Bench</h2><p>A small repair shop · an old watch · a quiet evening</p></div><button class="go" id="iGo">Enter the shop</button><div class="ib"><button id="iMute" hidden>Music on</button><button id="iSkip">Skip intro</button></div></div>
 <div id="setM" class="setm" role="dialog" aria-modal="true" aria-label="Settings"><div class="card" id="setC"></div></div><div id="gpc"></div>
 <div id="ask"><div class="card"><h3 id="askT"></h3><p id="askP"></p><div class="opts" id="askO"></div></div></div>
 
@@ -589,20 +608,23 @@ const VIT=VIT0;
 const foundPrice=v=>Math.round(v[3]*.5/5)*5,GF={A:1,B:.85,C:.65,D:.45};
 function vitValue(v){const st=loadStats(),g=(st.vg||{})[v[0]];return Math.round(v[3]*(g?GF[g]:1))+((st.vadd||{})[v[0]]||0)}
 const vitCfg=v=>({...v[4],...((loadStats().vcfg||{})[v[0]]||{})});
+// awards are spread across the whole board: most need several different watches, a streak, or every watch
 const AWD=[
  ['first','First delivery','Ship your first watch.',10],
- ['agrade','Top marks','Get an A on a job.',20],
- ['steady','Steady hands','Finish a job with 100% care.',25],
- ['spotless','Spotless','Clean a watch with no cleaning mistakes and no rust left behind.',15],
- ['rust','Barn find','Restore a heavily aged, water-damaged watch.',25],
- ['chrono','Stopwatch specialist','Ship a stopwatch.',30],
+ ['a3','Top marks','Get an A on three different watches.',30],
+ ['aall','Perfectionist','Get an A on every watch on the job board.',200],
+ ['stk3','Steady hands','Finish three jobs in a row with 100% care.',40],
+ ['spt5','Spotless','Clean five different watches with no cleaning mistakes and no rust left behind.',40],
+ ['rustall','Barn finds','Restore every heavily aged, water-damaged watch on the board with a B or better.',60],
+ ['chronoA','Stopwatch specialist','Get an A on a stopwatch.',40],
  ['lauren','A love letter','Restore the Halvorsen with the engraved caseback.',20],
  ['obs','Observatory grade','Get an A on the 1957 observatory chronometer.',100],
+ ['deepA','Deep end','Bring the flooded dive watch back with an A.',60],
  ['all','Master watchmaker','Ship every watch on the job board.',150],
- ['deep','Deep end','Bring the flooded dive watch back to life.',50],
- ['buy','Investing in the craft','Buy your first upgrade.',0],
- ['vit','Collector','Buy a watch for your display case.',0],
- ['rich','Four figures','Have $1,000 in cash.',0]];
+ ['jobs25','Seasoned','Ship 25 jobs in total.',100],
+ ['buyall','Fully equipped','Own every upgrade in the shop.',0],
+ ['vit3','Collector','Have three watches in your display case.',0],
+ ['rich','Five figures','Have $10,000 in cash.',0]];
 const own=id=>(loadStats().own||[]).includes(id);
 // parts store: stock up at trade price, or rush-order at the bench for half again as much
 const PARTS=[
@@ -661,7 +683,14 @@ function partsHtml(){const st=loadStats(),iv=st.inv||{},job=typeof S!=='undefine
 const feeOf=j=>Math.round(j.fee*(own('ad')?1.1:1));
 function award(id){const st=loadStats();st.ach=st.ach||{};if(st.ach[id])return false;const a=AWD.find(x=>x[0]===id);if(!a)return false;st.ach[id]=Date.now();st.earn+=a[3];saveStats(st);showStats();toast(`🏅 Award: ${a[1]}${a[3]?` (+$${a[3]})`:''}`);return true}
 function toast(t){const d=document.createElement('div');d.className='toast';d.style.setProperty('--tn',document.querySelectorAll('.toast').length);d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.classList.add('on'),20);setTimeout(()=>{d.classList.remove('on');setTimeout(()=>d.remove(),400)},3800);SFX.play('tink')}
-function checkCash(){if(loadStats().earn>=1000)award('rich')}
+function checkCash(){if(loadStats().earn>=10000)award('rich')}
+function vitAw(){const st=loadStats();if(VIT.filter(v=>(st.own||[]).includes(v[0])||(st.proj||[]).includes(v[0])).length>=3)award('vit3')}
+function jobAwards(J,g,ship){const st=loadStats(),jv=S.jv%JOBS.length;st.aw=st.aw||{};const W=st.aw;['A','spt'].forEach(k=>W[k]=W[k]||{});
+ if(g==='A')W.A[jv]=1;if(!S.cleanBad&&!S.rustLeft)W.spt[jv]=1;W.stk=S.care>=100?(W.stk||0)+1:0;saveStats(st);
+ const cust=JOBS.map((j,i)=>i).filter(i=>!JOBS[i].proj&&JOBS[i].client&&!/^You/.test(JOBS[i].client)),best=st.best||{};
+ if(ship)award('first');if(Object.keys(W.A).length>=3)award('a3');if(cust.every(i=>W.A[i]||best[i]==='A'))award('aall');if(W.stk>=3)award('stk3');if(Object.keys(W.spt).length>=5)award('spt5');
+ const old=cust.filter(i=>JOBS[i].age>=3);if(old.length&&old.every(i=>best[i]&&best[i]<='B'))award('rustall');
+ if(J.chrono&&g==='A')award('chronoA');if(J.engr)award('lauren');if(J.dive&&g==='A')award('deepA');if(J.lvl===8&&g==='A')award('obs');if((st.jobs||0)>=25)award('jobs25');checkCash()}
 function applyUpg(){document.body.classList.toggle('up-mat',own('mat'));document.body.classList.toggle('up-lamp',own('lamp'))}
 function shopHtml(){const st=loadStats(),o=st.own||[];const card=(id,n,d,c,extra='')=>{const have=o.includes(id);return `<div class="up${have?' have':''}">${extra}<b>${n}</b><p>${d}</p><button class="btn${have?'':' pri'}" data-buy="${id}" ${have||st.earn<c?'disabled':''}>${have?'Owned':`Buy for $${c}`}</button></div>`};
  return `<div class="row" style="justify-content:space-between"><h3>Shop</h3><b style="font-size:20px">Cash: $${st.earn}</b></div><p class="mut" style="margin-top:0">Spend what you earn on the bench, the shop, and watches of your own.</p>
@@ -679,7 +708,7 @@ function vitCard(v,st){const o=st.own||[],pr=st.proj||[],have=o.includes(v[0]),b
  return `<div class="up">${aged}<b>${v[1]}</b><p>As found: ${esc(j.look)} Restored, about $${v[3].toLocaleString()}. Level ${j.lvl} work.</p><button class="btn pri" data-buyv="${v[0]}" ${st.earn<fp?'disabled':''}>Buy as found for $${fp.toLocaleString()}</button></div>`}
 function chargeNow(c,what){if(!c)return;const cs=loadStats();if(cs.earn>=c){cs.earn-=c;saveStats(cs);showStats();S.paidCash=(S.paidCash||0)+c}S.costs+=c;toast(`−$${c} ${what}`)}
 function startJob(n){S=fresh(n);S.started=true;const J=JJ();$('#jobT').textContent=(J.proj?'Restoring: ':'Job: ')+J.t;$('#jobD').textContent=`${J.mv}, ${J.bph.toLocaleString()} beats per hour. Level ${J.lvl}. ${J.client}: “${J.note}”`;closeOv();say('Watch on the bench. Pick up the loupe and look it over.');render();save()}
-function awardsHtml(){const st=loadStats(),A=st.ach||{},n=Object.keys(A).length;return `<div class="row" style="justify-content:space-between"><h3>Awards</h3><b>${n} of ${AWD.length}</b></div><div class="aws">${AWD.map(a=>`<div class="aw${A[a[0]]?' got':''}"><span class="medal" aria-hidden="true">${A[a[0]]?'🏅':'○'}</span><div><b>${a[1]}</b><p>${a[2]}${a[3]?` Reward $${a[3]}.`:''}</p></div></div>`).join('')}</div><div class="row" style="margin-top:14px"><button class="btn" id="shopX">Back to the bench</button></div>`}
+function awardsHtml(){const st=loadStats(),A=st.ach||{},n=AWD.filter(a=>A[a[0]]).length;return `<div class="row" style="justify-content:space-between"><h3>Awards</h3><b>${n} of ${AWD.length}</b></div><div class="aws">${AWD.map(a=>`<div class="aw${A[a[0]]?' got':''}"><span class="medal" aria-hidden="true">${A[a[0]]?'🏅':'○'}</span><div><b>${a[1]}</b><p>${a[2]}${a[3]?` Reward $${a[3]}.`:''}</p></div></div>`).join('')}</div><div class="row" style="margin-top:14px"><button class="btn" id="shopX">Back to the bench</button></div>`}
 
 const SFX=(()=>{let ac=null,out=null,fxG=null,ambG=null,bus=null,amb=null,on=localStorage.getItem('wb-snd')!=='off',nb=null,timer=0,clockT=0;
  const init=()=>{if(ac)return true;try{ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=on?1.125*SET.vol:0;fxG=ac.createGain();ambG=ac.createGain();fxG.gain.value=SET.fx;ambG.gain.value=SET.amb;fxG.connect(out);ambG.connect(out);bus=fxG;{const lim=ac.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=2;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.15;out.connect(lim);lim.connect(ac.destination)}const n=ac.sampleRate*2;nb=ac.createBuffer(1,n,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return true}catch(e){return false}};
@@ -1546,9 +1575,9 @@ function openOv(k){ov.classList.add('on');cancelAnimationFrame(raf);
   $('#nStore').onclick=()=>openOv('parts');return}
  if(k==='parts'){ov.innerHTML=partsHtml();ov.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shopX'){ov.onclick=null;closeOv();if(S.started)needGate();return}if(b.id==='pRest'){const st=loadStats(),iv=st.inv=st.inv||{},tk=S.took||{},w=needs(JJ()).filter(x=>!tk[x]&&!(iv[x]>0)),c=w.reduce((a,x)=>a+PARTS.find(p=>p[0]===x)[3],0);if(st.earn<c)return;st.earn-=c;w.forEach(x=>iv[x]=(iv[x]||0)+1);saveStats(st);showStats();SFX.play('place');toast(`Stocked up: ${w.map(x=>PARTN[x].toLowerCase()).join(', ')}.`);ov.innerHTML=partsHtml();updDrw();return}if(b.dataset.part){const it=PARTS.find(x=>x[0]===b.dataset.part),q=+b.dataset.q,st=loadStats();if(st.earn<it[3]*q)return;st.earn-=it[3]*q;st.inv=st.inv||{};st.inv[it[0]]=(st.inv[it[0]]||0)+q;saveStats(st);showStats();SFX.play('place');toast(`Bought ${q} × ${it[1].toLowerCase()}.`);ov.innerHTML=partsHtml();updDrw()}};return}
  if(k==='shop'||k==='awards'){ov.innerHTML=k==='shop'?shopHtml():awardsHtml();ov.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shopX'){ov.onclick=null;closeOv();return}if(b.dataset.view){const v=VIT.find(v=>v[0]===b.dataset.view);viewWatch([v[0],v[1],v[2],v[3],vitCfg(v)]);return}
-  if(b.dataset.buyv){const v=VIT.find(x=>x[0]===b.dataset.buyv),fp=foundPrice(v),st=loadStats();if(st.earn<fp)return;st.earn-=fp;st.proj=[...(st.proj||[]),v[0]];saveStats(st);showStats();SFX.play('place');award('vit');toast(`Bought the ${v[1].toLowerCase()} as found. It’s on your bench list.`);ov.innerHTML=shopHtml();return}
+  if(b.dataset.buyv){const v=VIT.find(x=>x[0]===b.dataset.buyv),fp=foundPrice(v),st=loadStats();if(st.earn<fp)return;st.earn-=fp;st.proj=[...(st.proj||[]),v[0]];saveStats(st);showStats();SFX.play('place');vitAw();toast(`Bought the ${v[1].toLowerCase()} as found. It’s on your bench list.`);ov.innerHTML=shopHtml();return}
   if(b.dataset.proj){ov.onclick=null;startJob(projJob(b.dataset.proj));return}
-  if(b.dataset.sell){const v=VIT.find(x=>x[0]===b.dataset.sell),val=vitValue(v),st=loadStats();st.own=(st.own||[]).filter(x=>x!==v[0]);if(st.vg)delete st.vg[v[0]];if(st.vcfg)delete st.vcfg[v[0]];if(st.vadd)delete st.vadd[v[0]];st.earn+=val;saveStats(st);showStats();checkCash();SFX.play('tink');toast(`Sold the ${v[1].toLowerCase()} for $${val.toLocaleString()}.`);ov.innerHTML=shopHtml();return}const id=b.dataset.buy;if(id){const it=UPG.find(u=>u[0]===id)||VIT.find(v=>v[0]===id);const st=loadStats();st.own=st.own||[];if(st.own.includes(id)||st.earn<it[3])return;st.earn-=it[3];st.own.push(id);saveStats(st);showStats();applyUpg();SFX.play('place');award(VIT.includes(it)?'vit':'buy');ov.innerHTML=shopHtml()}};return}
+  if(b.dataset.sell){const v=VIT.find(x=>x[0]===b.dataset.sell),val=vitValue(v),st=loadStats();st.own=(st.own||[]).filter(x=>x!==v[0]);if(st.vg)delete st.vg[v[0]];if(st.vcfg)delete st.vcfg[v[0]];if(st.vadd)delete st.vadd[v[0]];st.earn+=val;saveStats(st);showStats();checkCash();SFX.play('tink');toast(`Sold the ${v[1].toLowerCase()} for $${val.toLocaleString()}.`);ov.innerHTML=shopHtml();return}const id=b.dataset.buy;if(id){const it=UPG.find(u=>u[0]===id)||VIT.find(v=>v[0]===id);const st=loadStats();st.own=st.own||[];if(st.own.includes(id)||st.earn<it[3])return;st.earn-=it[3];st.own.push(id);saveStats(st);showStats();applyUpg();SFX.play('place');if(UPG.every(u=>(loadStats().own||[]).includes(u[0])))award('buyall');vitAw();ov.innerHTML=shopHtml()}};return}
  if(k==='strap'&&S.plateDone===undefined){const J=JJ(),pw=J0().proj?'':PLWANT[S.jv%JOBS.length]??'',pn=PLATES.find(x=>x[0]===pw);const pv=m=>{const c={...JOB(),metal:m&&m!=='polish'?m:J.metal};return `<svg viewBox="0 -40 600 680" aria-hidden="true">${c.stop?'':strapSvg(S.strap||'')}${caseSvg(c,{age:0})}${dialSvg(c,{})}${handsSvg(c,10,10,30,{})}</svg>`};
   ov.innerHTML=`<h3>Plating bench</h3><p><b>${esc(J.client)}:</b> ${J.proj?'Your own watch. Refinish the case if you like.':pw?`“While it’s with you, could you do the case? ${pn[1]}, please.”`:'“Keep the case original, please. No plating.”'}</p><div class="row" style="margin:-4px 0 6px"><button class="btn" id="plBack">← Back to the bench</button><span class="mut" style="font-size:.85em">Missed something? Go back and check the watch over first. The plating bench waits for you.</span></div><p class="mut" style="margin-top:0">${J.proj?'Your own watch, so there’s no customer to pay: the materials come straight out of your cash. Collectors pay for originality, so plating doesn’t add to what it’s worth.':'The customer pays for the service they asked for. You pay for the materials. Do something they didn’t ask for and you pay for all of it.'}</p><div class="ups">${PLATES.map(x=>`<button class="up strapc" data-pl="${x[0]}">${pv(x[0])}<b>${x[1]}</b><p>${x[2]} ${x[3]?(J.proj?`Costs you $${x[4]}.`:`Price $${x[3]}, materials $${x[4]}.`):''}</p></button>`).join('')}</div>`;
   ov.onclick=e=>{if(e.target.closest('#plBack')){ov.onclick=null;closeOv();say('Back at the bench. Look it over, then tap “Open the plating bench” when you’re ready.','ok');return}const b=e.target.closest('[data-pl]');if(!b)return;ov.onclick=null;const x=PLATES.find(y=>y[0]===b.dataset.pl);S.plateDone=x[0];S.plateOk=x[0]===pw;S.plateNet=x[0]?(S.plateOk?x[3]-x[4]:-x[4]):0;if(J.proj){S.plateNet=0;S.plateOk=true;chargeNow(x[4],x[1].toLowerCase())}if(x[0]&&x[0]!=='polish')S.plate=x[0];SFX.play('hum');
@@ -1568,7 +1597,7 @@ function openOv(k){ov.classList.add('on');cancelAnimationFrame(raf);
   <div class="rep"><div><b>${fmtR(f.rate)} s/d</b><span>Rate dial up (was ${JJ().broken?'not running':fmtR((-S.reg.tr)*160)})</span></div><div><b>${f.amp}°</b><span>Amplitude (was ${JJ().broken?'none':JJ().amp0+'°'})</span></div><div><b>${f.be.toFixed(1)} ms</b><span>Beat error</span></div><div><b>${Math.round(f.pv)} s/d</b><span>Positional spread</span></div><div><b>${S.care}%</b><span>Care</span></div>${PJ?`<div><b>$${worth.toLocaleString()}</b><span>Worth now, grade ${g}${S.dialRuined?', ruined dial':''}. You paid $${foundPrice(PV)} as found${owe>0||S.strapCost||pay<0?`, and $${-pay} more at hand-back (parts, strap, refinishing)`:''}.</span></div>`:`<div><b>$${pay}</b><span>Paid: $${fee} fee${owe>0?`, −$${owe} parts`:''}${S.paidCash?` (parts $${S.paidCash} paid from cash)`:''}${S.dialRuined?', −$150 dial':''}${g==='A'?', +$40 tip':''}${own('sign')&&(g==='A'||g==='B')?', +$20 sign':''}${own('ad')?' (advert +10%)':''}${S.plateDone?(S.plateNet>=0?`, +$${S.plateNet} plating`:`, −$${-S.plateNet} plating`):''}${S.gemNet?(S.gemNet>=0?`, +$${S.gemNet} stone setting`:`, −$${-S.gemNet} stone setting`):''}${S.strapCost?(S.strapOk?', strap paid by customer, +$15 thanks':`, −$${S.strapCost} strap`):''}</span></div>`}</div>
   <p>${PJ?'':g==='D'?'A grade D job doesn’t unlock the next level. Ship it, then try this watch again for a better grade.':(JOBS[S.jv+1]&&!JOBS[S.jv+1].proj&&loadStats().lvl<=S.jv+1?'Ship it to unlock the next watch: '+JOBS[S.jv+1].t+'.':'')}</p>
   <div class="row"><button class="btn" id="rReel">▶ Watch the restoration reel</button><button class="btn pri" id="ovGo">${PJ?'Put it in your display case':`Pack it and ship to ${esc(JJ().client)}`}</button></div>`;baWire();$('#rReel').onclick=()=>reel(g);if(!S.reelSeen&&!matchMedia('(prefers-reduced-motion: reduce)').matches){S.reelSeen=1;save();setTimeout(()=>reel(g),150)}
-  $('#ovGo').onclick=()=>{if(PJ){const st=loadStats();st.jobs++;st.earn+=pay;st.proj=(st.proj||[]).filter(x=>x!==PJ);st.own=[...new Set([...(st.own||[]),PJ])];st.vg={...(st.vg||{}),[PJ]:g};{const c0=JOB(),cf={};if(S.plate)cf.metal=S.plate;if(S.gemBz)cf.bz=S.gemBz;if(S.gemMk)cf.gm=S.gemMk;if(S.strap)cf.strap=S.strap;st.vcfg={...(st.vcfg||{}),[PJ]:cf};st.vadd={...(st.vadd||{}),[PJ]:S.projUp||0}}saveStats(st);note('Restored and put in the display case.');$('#jobT').textContent='Your bench is free';$('#jobD').textContent='Pick a customer job from the board, or restore one of your own watches.';const J=JJ();if(g==='A')award('agrade');if(S.care>=100)award('steady');if(!S.cleanBad&&!S.rustLeft)award('spotless');if(J.age>=3)award('rust');checkCash();S=fresh(0);openOv('shop');render();save();return}const st=loadStats();st.jobs++;st.earn+=pay;if(g!=='D')st.lvl=Math.max(st.lvl,Math.min(NCUST,S.jv+2));st.best=st.best||{};st.best[S.jv]=st.best[S.jv]&&st.best[S.jv]<g?st.best[S.jv]:g;st.shipped=st.shipped||{};st.shipped[S.jv]=1;saveStats(st);note('Shipped to '+JJ().client+'.');{const J=JJ();award('first');if(g==='A')award('agrade');if(S.care>=100)award('steady');if(!S.cleanBad&&!S.rustLeft)award('spotless');if(J.age>=3)award('rust');if(J.chrono)award('chrono');if(J.engr)award('lauren');if(J.dive)award('deep');if(J.lvl===8&&g==='A')award('obs');if(Object.keys(st.shipped).length>=NCUST)award('all');checkCash()}S=fresh(0);openOv('board');render();save()}}
+  $('#ovGo').onclick=()=>{if(PJ){const st=loadStats();st.jobs++;st.earn+=pay;st.proj=(st.proj||[]).filter(x=>x!==PJ);st.own=[...new Set([...(st.own||[]),PJ])];st.vg={...(st.vg||{}),[PJ]:g};{const c0=JOB(),cf={};if(S.plate)cf.metal=S.plate;if(S.gemBz)cf.bz=S.gemBz;if(S.gemMk)cf.gm=S.gemMk;if(S.strap)cf.strap=S.strap;st.vcfg={...(st.vcfg||{}),[PJ]:cf};st.vadd={...(st.vadd||{}),[PJ]:S.projUp||0}}saveStats(st);note('Restored and put in the display case.');$('#jobT').textContent='Your bench is free';$('#jobD').textContent='Pick a customer job from the board, or restore one of your own watches.';const J=JJ();jobAwards(J,g,false);S=fresh(0);openOv('shop');render();save();return}const st=loadStats();st.jobs++;st.earn+=pay;if(g!=='D')st.lvl=Math.max(st.lvl,Math.min(NCUST,S.jv+2));st.best=st.best||{};st.best[S.jv]=st.best[S.jv]&&st.best[S.jv]<g?st.best[S.jv]:g;st.shipped=st.shipped||{};st.shipped[S.jv]=1;saveStats(st);note('Shipped to '+JJ().client+'.');{const J=JJ();jobAwards(J,g,true);if(Object.keys(st.shipped).length>=NCUST)award('all')}S=fresh(0);openOv('board');render();save()}}
  if(k==='board'){const st=loadStats();ov.innerHTML=`<div class="row" style="justify-content:space-between"><h3>Job board</h3><span class="row">${S.started?'<button class="btn" id="bdBack">Back to the bench</button>':''}<button class="btn" id="bdReset">Reset game</button></span></div><p>Mechanical watches only. Finish a job with grade C or better and ship it to unlock the next. Each level is harder: tighter timing specs, hints that cost care, mentor notes hidden, bigger penalties for slips.</p>${(st.proj||[]).length?`<h4>Your own watches to restore</h4><div class="jobs">${st.proj.map(id=>{const n=projJob(id),j=JOBS[n],c=JOBS2(n);return `<div class="jb"><svg viewBox="0 0 600 600">${caseSvg(c,{age:j.age})}${dialSvg(c,{patina:true,age:j.age})}${handsSvg(c,10,9,30,{tarn:j.age>=2})}${crystalSvg(true,j.age,(c).dive)}</svg><div><b>${esc(j.t)}</b><span>Level ${j.lvl} · your own · worth about $${VIT.find(v=>v[0]===id)[3].toLocaleString()} restored</span><span>${esc(j.look)}</span><button class="btn pri" data-job="${n}">Restore it</button></div></div>`}).join('')}</div><h4>Customer jobs</h4>`:''}<div class="jobs">${JOBS.map((j,n)=>{if(j.proj)return '';const lock=n+1>st.lvl;return `<div class="jb ${lock?'lk':''}"><svg viewBox="0 0 600 600">${n===0?'':''}${caseSvg(JOBS2(n),{age:j.age})}${dialSvg(JOBS2(n),{patina:true,age:j.age})}${handsSvg(JOBS2(n),10,9,30,{tarn:j.age>=2})}${crystalSvg(true,j.age,(JOBS2(n)).dive)}</svg><div><b>${esc(j.t)}</b><span>Level ${j.lvl} · ${esc(j.client)} · pays $${feeOf(j)}${st.best&&st.best[n]?' · best grade '+st.best[n]:''}</span><span>“${esc(j.note)}”</span>${lock?`<span class="lkt">Locked: finish level ${j.lvl-1} first</span>`:st.shipped&&st.shipped[n]?`<span class="row fin"><b class="fint">✓ Finished${st.best&&st.best[n]?`, grade ${st.best[n]}`:''}</b><button class="btn" data-job="${n}">Do it again</button></span>`:`<button class="btn pri" data-job="${n}">Take this job</button>`}</div></div>`}).join('')}</div>`;
   ov.onclick=e=>{if(e.target.id==='bdReset'){ov.onclick=null;$('#resetB').click();return}if(e.target.id==='bdBack'){ov.onclick=null;closeOv();return}const b=e.target.closest('[data-job]');if(!b)return;ov.onclick=null;startJob(+b.dataset.job)}}}
 function baHtml(){const c0=JOB(),c={...c0,...ORIG()},a=JJ().age,t=S.time||[10,10,0],w=x=>c.stop?`<g transform="rotate(0)">${x}</g>`:x;
@@ -1648,79 +1677,71 @@ function start(d){setTimeout(applyUpg);$('#defs').innerHTML=DEFS+TEX.defs+ENV.de
 
 /* ---------- opening sequence ---------- */
 const INTRO={};
-{const D=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a33"/><stop offset=".55" stop-color="#3a3554"/><stop offset=".85" stop-color="#b06a52"/><stop offset="1" stop-color="#e09a62"/></linearGradient>
-<linearGradient id="win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3a3"/><stop offset="1" stop-color="#e29a45"/></linearGradient>
-<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
-<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5c3d27"/><stop offset="1" stop-color="#3a2618"/></linearGradient>
-<linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5232"/><stop offset="1" stop-color="#4a2f1a"/></linearGradient>
-<radialGradient id="lampc" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#fff1c8" stop-opacity=".85"/><stop offset="1" stop-color="#fff1c8" stop-opacity="0"/></radialGradient>
-<radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient></defs>`;
- let stars='';for(let i=0;i<60;i++)stars+=`<circle cx="${(i*163)%1000}" cy="${(i*97)%260}" r="${i%7?.8:1.6}" fill="#fff" opacity="${.3+(i%5)*.12}"/>`;
- let cob='';for(let y=610;y<700;y+=14)for(let x=(y/14%2)*18;x<1000;x+=36)cob+=`<ellipse cx="${x}" cy="${y}" rx="16" ry="6" fill="#4a403a" stroke="#2c2522" stroke-width="1.5"/>`;
- const ext=`<g id="ext"><rect width="1000" height="700" fill="url(#sky)"/>${stars}
- <path d="M0,620V150h90v-40h70v40h80v470Z" fill="#1b1a22"/><path d="M760,620V170h70v-50h60v50h110v450Z" fill="#1d1b24"/>
- ${[[20,200],[110,260],[20,330],[110,400],[790,230],[880,230],[790,330],[880,400]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="40" height="50" fill="${i%3?'#2a2733':'#c98d4a'}" opacity="${i%3?1:.7}"/>`).join('')}
- <rect x="240" y="120" width="520" height="500" fill="#2e2a2c"/><rect x="250" y="175" width="500" height="445" fill="#51202a" stroke="#c9a25a" stroke-width="4"/>
- <rect x="262" y="190" width="476" height="70" fill="#2a1216" stroke="#d9b468" stroke-width="3"/><text x="500" y="234" text-anchor="middle" font-family="Cormorant Garamond,serif" font-weight="700" font-size="40" letter-spacing="8" fill="#e9c77a">DELTENRE</text><text x="500" y="254" text-anchor="middle" font-family="Archivo,sans-serif" font-size="12" letter-spacing="5" fill="#d9b468">HORLOGERIE · WATCH REPAIR</text>
- <path d="M270,285h200l-14,34H284Z" fill="#7a2a33"/>${[0,1,2,3,4].map(i=>`<path d="M${270+i*40},285h20l-3,34h-17Z" fill="#e9dcc2" opacity=".85"/>`).join('')}
- <rect x="280" y="320" width="180" height="230" fill="url(#win)" stroke="#d9b468" stroke-width="5"/><line x1="370" y1="320" x2="370" y2="550" stroke="#d9b468" stroke-width="3"/>
- ${[[315,420,22],[345,470,14],[400,410,30],[425,490,16],[320,515,12]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#f8efd8" stroke="#8a6a2a" stroke-width="3"/><line x1="${x}" y1="${y}" x2="${x}" y2="${y-r*.7}" stroke="#333" stroke-width="2"/><line x1="${x}" y1="${y}" x2="${x+r*.5}" y2="${y}" stroke="#333" stroke-width="2"/>`).join('')}
- <rect x="282" y="540" width="176" height="8" fill="#6b4a22"/>
- <rect x="512" y="300" width="130" height="300" fill="#2a1216" stroke="#d9b468" stroke-width="4"/><rect x="520" y="310" width="114" height="282" fill="#ffd48c" opacity=".9"/>
- <g id="door"><rect x="520" y="310" width="114" height="282" fill="#5a2430" stroke="#c9a25a" stroke-width="3"/><rect x="534" y="326" width="86" height="130" fill="url(#win)" stroke="#c9a25a" stroke-width="3"/><text x="577" y="398" text-anchor="middle" font-family="Archivo,sans-serif" font-size="13" font-weight="800" fill="#5a2430">OPEN</text><rect x="534" y="474" width="86" height="100" fill="none" stroke="#7a3a44" stroke-width="3"/><circle cx="618" cy="470" r="6" fill="#e9c77a"/></g>
- <path d="M560,300 q17,-18 34,0" fill="#d9b468"/><circle cx="577" cy="304" r="6" fill="#e9c77a"/>
- <rect x="662" y="320" width="76" height="200" fill="url(#win)" stroke="#d9b468" stroke-width="4"/>
- <line x1="740" y1="300" x2="800" y2="300" stroke="#c9a25a" stroke-width="5"/><circle cx="800" cy="340" r="34" fill="#f6ecd5" stroke="#c9a25a" stroke-width="6"/><line x1="800" y1="306" x2="800" y2="300" stroke="#c9a25a" stroke-width="4"/><line x1="800" y1="340" x2="800" y2="316" stroke="#222" stroke-width="3"/><line x1="800" y1="340" x2="816" y2="348" stroke="#222" stroke-width="3"/>
- <rect x="0" y="600" width="1000" height="100" fill="#3b3330"/>${cob}
- <ellipse cx="400" cy="640" rx="220" ry="40" fill="url(#glow)"/><ellipse cx="577" cy="640" rx="120" ry="30" fill="url(#glow)"/>
- <rect x="150" y="330" width="8" height="280" fill="#1a1a1a"/><path d="M138,330h32l-6,-26h-20Z" fill="#222"/><circle cx="154" cy="320" r="70" fill="url(#glow)"/><circle cx="154" cy="318" r="8" fill="#fff3c8"/></g>`;
- let clocks='';[[200,190,46],[330,160,34],[820,180,40]].forEach(([x,y,r],i)=>{clocks+=`<g><rect x="${x-r-8}" y="${y-r-14}" width="${2*r+16}" height="${i===0?4.5*r:2*r+28}" rx="8" fill="url(#wood)" stroke="#2a1a0e" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r}" fill="#f4ead2" stroke="#c9a25a" stroke-width="4"/>${[...Array(12)].map((_,k)=>{const a=k*Math.PI/6;return `<line x1="${R2(x+Math.sin(a)*r*.8)}" y1="${R2(y-Math.cos(a)*r*.8)}" x2="${R2(x+Math.sin(a)*r*.92)}" y2="${R2(y-Math.cos(a)*r*.92)}" stroke="#333" stroke-width="2"/>`}).join('')}<line x1="${x}" y1="${y}" x2="${x+r*.1}" y2="${y-r*.6}" stroke="#222" stroke-width="3"/><line x1="${x}" y1="${y}" x2="${x+r*.55}" y2="${y+r*.2}" stroke="#222" stroke-width="2.5"/>${i===0?`<g class="pend" data-x="${x}" data-y="${y+r+4}"><line x1="${x}" y1="${y+r+4}" x2="${x}" y2="${y+r*3.2}" stroke="#c9a25a" stroke-width="3"/><circle cx="${x}" cy="${y+r*3.2}" r="14" fill="#e9c77a" stroke="#8a6a2a" stroke-width="2"/></g>`:''}</g>`});
- let tools='';[0,1,2,3,4,5].forEach(k=>{tools+=`<line x1="${703.5+k*14}" y1="448" x2="${703.5+k*14}" y2="462" stroke="#e3e7ea" stroke-width="1.4"/><rect x="${700+k*14}" y="424" width="7" height="25" rx="2" fill="#aeb6bd"/><rect x="${700+k*14}" y="421" width="7" height="5" fill="${['#e8405a','#f3c64c','#4fb36a','#4a77e0','#9b5de5','#ddd'][k]}"/>`});
- const intr=`<g id="intr" opacity="0"><rect width="1000" height="700" fill="url(#wall)"/><rect y="0" width="1000" height="300" fill="#6b4a32"/>${[...Array(20)].map((_,k)=>`<line x1="${k*50+25}" y1="0" x2="${k*50+25}" y2="300" stroke="#5a3d28" stroke-width="2"/>`).join('')}<rect y="296" width="1000" height="12" fill="#2a1a0e"/>${[...Array(10)].map((_,k)=>`<rect x="${k*100+10}" y="320" width="80" height="170" fill="none" stroke="#2e1d10" stroke-width="3"/>`).join('')}
- <rect x="420" y="70" width="220" height="150" fill="#3a5a78" stroke="#2a1a0e" stroke-width="10"/><rect x="420" y="70" width="220" height="150" fill="#ffb877" opacity=".35"/><line x1="530" y1="70" x2="530" y2="220" stroke="#2a1a0e" stroke-width="6"/>
- ${clocks}<rect x="40" y="320" width="300" height="10" fill="#2a1a0e"/>${[60,110,160,220,270].map((x,k)=>`<rect x="${x}" y="${292-k%2*8}" width="36" height="${28+k%2*8}" rx="3" fill="${['#1f3a5a','#7a2a33','#2a2a2a','#c9a25a','#3a5a3a'][k]}"/>`).join('')}
- <rect x="30" y="480" width="360" height="220" fill="url(#wood)" stroke="#2a1a0e" stroke-width="4"/><rect x="40" y="440" width="340" height="44" fill="#ccd6dc" opacity=".25" stroke="#c9a25a" stroke-width="2"/>
- <rect x="560" y="470" width="420" height="26" fill="#6e4a2c" stroke="#2a1a0e" stroke-width="3"/><rect x="580" y="496" width="380" height="204" fill="url(#wood)" stroke="#2a1a0e" stroke-width="3"/><rect x="600" y="456" width="340" height="18" rx="3" fill="#2b3b42"/>
- ${[0,1,2].map(k=>`<rect x="${600+k*120}" y="520" width="100" height="50" rx="4" fill="#5a3a22" stroke="#2a1a0e" stroke-width="2"/><circle cx="${650+k*120}" cy="545" r="5" fill="#c9a25a"/>`).join('')}
- <path d="M940,470 L940,330 Q940,300 900,300 L820,330" fill="none" stroke="#2a2a2a" stroke-width="8"/><path d="M800,320 l44,-8 l10,26 l-44,10Z" fill="#2a2a2a"/><path d="M806,344 L700,470 L900,470 L846,336Z" fill="url(#lampc)"/>
- <rect x="745" y="446" width="60" height="14" rx="4" fill="#33373c"/><ellipse cx="775" cy="446" rx="24" ry="9" fill="#c8ccd0" stroke="#777"/><ellipse cx="770" cy="444" rx="9" ry="3.5" fill="#d9b04a"/><circle cx="783" cy="447" r="2" fill="#c00d3a"/><circle cx="764" cy="448" r="1.6" fill="#c00d3a"/>${tools}
- <rect x="860" y="432" width="56" height="30" rx="4" fill="#2f3438"/><rect x="866" y="437" width="44" height="16" fill="#0a1410"/><path d="M868,448l8,-4 8,-6 8,2 8,-5" stroke="#7df0a5" fill="none" stroke-width="1.5"/>
- <circle cx="640" cy="452" r="9" fill="#26292c"/><ellipse cx="672" cy="456" rx="10" ry="5" fill="#41b9b1"/>
- <rect x="440" y="420" width="70" height="70" rx="6" fill="#d8dde0" stroke="#888"/><rect x="448" y="402" width="54" height="22" rx="4" fill="#9aa2a9"/>
- <rect width="1000" height="700" fill="url(#vig)"/></g>`;
- INTRO.svg=D+`<g id="cam">${ext}${intr}</g><rect id="ifade" width="1000" height="700" fill="#000" opacity="1"/>`}
-function startIntro(){const el=$('#intro');el.hidden=false;const sv=$('#isv');sv.innerHTML=INTRO.svg;const cam=sv.querySelector('#cam'),door=sv.querySelector('#door'),intr=sv.querySelector('#intr'),ext=sv.querySelector('#ext'),fade=sv.querySelector('#ifade'),pend=sv.querySelector('.pend');
- const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;let ac=null,master=null,raf2=0,t0=0,done=false;
- fade.setAttribute('opacity','.35');
- const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2,cl=(a,b,t)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
- function camAt(fx,fy,z){cam.setAttribute('transform',`translate(500 350) scale(${R2(z*100)/100}) translate(${-fx} ${-fy})`)}
- camAt(500,350,1);
- function music(){try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.0001;master.connect(ac.destination);master.gain.exponentialRampToValueAtTime(Math.max(.0002,.625*SET.music*SET.vol),ac.currentTime+1.5);
-  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;lp.connect(master);
-  const note=(f,t,d,v,type)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(lp);o.start(t);o.stop(t+d+.05);
-   const o2=ac.createOscillator(),g2=ac.createGain();o2.frequency.value=f*4.01;g2.gain.setValueAtTime(.0001,t);g2.gain.exponentialRampToValueAtTime(v*.18,t+.005);g2.gain.exponentialRampToValueAtTime(.0001,t+d*.4);o2.connect(g2);g2.connect(lp);o2.start(t);o2.stop(t+d)};
-  const pad=(fs,t,d)=>fs.forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;o.detune.value=(Math.random()-.5)*8;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.035,t+d*.4);g.gain.linearRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(lp);o.start(t);o.stop(t+d+.1)});
-  const N=n=>440*2**((n-69)/12),T=ac.currentTime+.15,beat=.42;
-  const prog=[[60,64,67,72],[57,60,64,69],[53,57,60,65],[55,59,62,67],[60,64,67,72],[57,60,64,69],[53,57,62,65],[55,59,62,67],[60,64,67,72]];
-  prog.forEach((ch,i)=>{const t=T+i*beat*4;pad(ch.slice(0,3).map(n=>N(n-12)),t,beat*4.2);[0,1,2,3,2,1,3,2].forEach((k,j)=>note(N(ch[k]+12),t+j*beat/2,1.6,.09))});
-  [76,74,72,74,76,79,76,74,72].forEach((n,i)=>note(N(n+12),T+i*beat*4+beat*2,2.4,.06));
-  INTRO.bell=()=>{if(!ac)return;const t=ac.currentTime;[1568,2093,2637].forEach((f,i)=>note(f,t+i*.09,1.8,.12,'sine'))};
-  INTRO.tick=()=>{if(!ac)return;const t=ac.currentTime,b=ac.createBuffer(1,ac.sampleRate*.03,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(ac.sampleRate*.003));const src=ac.createBufferSource(),g=ac.createGain(),hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500;g.gain.value=.25;src.buffer=b;src.connect(hp);hp.connect(g);g.connect(master);src.start(t)};
+// Cinematic intro: three macro shots built from the game's own parts, with shallow focus, lamp light, film grain and letterbox.
+function introShots(){const keep=AGE;AGE=0;const g=id=>DRAW[id]?`<g filter="url(#${TK(id)})">${DRAW[id]()}</g>`:'';
+ const spin=['center','third','fourth','escape'];const P=id=>PART[id];
+ const mvt=(rot)=>plate('train')+BACK.filter(id=>!['stem','cc1','cc2','sls','bj'].includes(id)).map(id=>{if(id==='balance')return `<g data-bal>${g('balance')}</g>`;if(rot&&spin.includes(id))return `<g data-rot="${id}">${g(id)}</g>`;return g(id)}).join('');
+ const lamp=`<radialGradient id="iLamp" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#3a2c1c"/><stop offset=".55" stop-color="#140f0a"/><stop offset="1" stop-color="#050404"/></radialGradient><radialGradient id="iPool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".35"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient><filter id="iMat" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .16  0 0 0 0 .11  0 0 0 0 .07  0 0 0 .55 0"/><feComposite in2="SourceGraphic" operator="in"/></filter><linearGradient id="iSweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="iXc"><circle cx="300" cy="300" r="238"/></clipPath>`;
+ const bal=P('balance'),bx=bal[1],by=bal[2];
+ // A: extreme macro on the balance wheel, background thrown out of focus
+ const vA=`${bx-150} ${by-105} 300 210`;
+ const A0=`<svg viewBox="${vA}" preserveAspectRatio="xMidYMid slice"><defs>${lamp}</defs><rect x="-400" y="-400" width="1400" height="1400" fill="url(#iLamp)"/>${mvt(false)}</svg>`;
+ const A1=`<svg viewBox="${vA}" preserveAspectRatio="xMidYMid slice"><g data-bal>${g('balance')}</g>${g('cock')}</svg>`;
+ // B: the whole movement in its holder under the lamp
+ const B=`<svg viewBox="-110 20 820 574" preserveAspectRatio="xMidYMid slice"><rect x="-400" y="-400" width="1400" height="1400" fill="url(#iLamp)"/><ellipse cx="300" cy="300" rx="420" ry="360" fill="url(#iPool)"/><g data-cam>${holder()}${mvt(true)}</g></svg>`;
+ // C: the finished watch on a leather bench mat, the crystal catching the lamp
+ const c={...JOBS2(0,true)},cr=`<g clip-path="url(#iXc)"><rect data-sweep x="-300" y="0" width="160" height="600" fill="url(#iSweep)" transform="rotate(18 300 300)"/></g>`;
+ const C=`<svg viewBox="-470 -150 1540 1000" preserveAspectRatio="xMidYMid slice"><rect x="-600" y="-600" width="1800" height="1800" fill="url(#iLamp)"/><rect x="-600" y="-600" width="1800" height="1800" fill="#000" filter="url(#iMat)" opacity=".9"/><ellipse cx="260" cy="260" rx="520" ry="420" fill="url(#iPool)"/><ellipse cx="320" cy="330" rx="300" ry="300" fill="#000" opacity=".45" style="filter:blur(18px)"/>${c.stop?'':strapSvg('brown')}${caseSvg(c,{age:0})}${dialSvg(c,{})}<g data-hands></g>${crystalSvg(false,0,c.dive)}${cr}</svg>`;
+ AGE=keep;return {A0,A1,B,C,c}}
+function startIntro(){const el=$('#intro');el.hidden=false;const sv=$('#isv');sv.innerHTML='';el.querySelector('#ifilm')?.remove();
+ const film=document.createElement('div');film.id='ifilm';film.innerHTML=`<div class="sh" id="shA"><div class="ly" id="shA0"></div><div class="ly" id="shA1"></div></div><div class="sh" id="shB"><div class="ly" id="shB0"></div><div class="ly" id="shB1"></div></div><div class="sh" id="shC"><div class="ly" id="shC0"></div></div><div class="fxl" id="iLeak"></div><div class="fxl" id="iGrade"></div><div class="fxl" id="iVig"></div><div class="fxl" id="iDust"></div><canvas id="iGrain" width="180" height="120"></canvas><div class="lb t"></div><div class="lb b"></div><div class="tag" id="iTag"><span>Every watch has a story.</span><small>Some of them just need a little help to keep telling it.</small></div><div class="fxl" id="iBlack"></div>`;
+ el.insertBefore(film,el.firstChild);const Q=q=>film.querySelector(q),blk=Q('#iBlack');blk.style.opacity=1;
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;let ac=null,master=null,raf2=0,t0=0,done=false,sh=null,bals=[],rots=[],hands=null,sweep=null,lastSec=-1,gctx=Q('#iGrain').getContext('2d'),gimg=gctx.createImageData(180,120),motes=[];
+
+ const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2,cl=(a,b,t)=>Math.max(0,Math.min(1,(t-a)/(b-a))),lerp=(a,b,k)=>a+(b-a)*k;
+ function build(){sh=introShots();Q('#shA0').innerHTML=sh.A0;Q('#shA1').innerHTML=sh.A1;Q('#shB0').innerHTML=sh.B;Q('#shB1').innerHTML=sh.B;Q('#shC0').innerHTML=sh.C;
+  bals=[...film.querySelectorAll('[data-bal]')].map(e=>({e,x:PART.balance[1],y:PART.balance[2]}));rots=[...film.querySelectorAll('[data-rot]')].map(e=>({e,id:e.dataset.rot,x:PART[e.dataset.rot][1],y:PART[e.dataset.rot][2]}));hands=Q('[data-hands]');sweep=Q('[data-sweep]');
+  const d=Q('#iDust');for(let i=0;i<18;i++){const m=document.createElement('i');d.appendChild(m);motes.push({m,x:Math.random()*100,y:Math.random()*100,s:1+Math.random()*3,v:.3+Math.random()*.8,p:Math.random()*6})}}
+ function grain(){const a=gimg.data;for(let i=0;i<a.length;i+=4){const v=Math.random()*255|0;a[i]=a[i+1]=a[i+2]=v;a[i+3]=255}gctx.putImageData(gimg,0,0)}
+ function music(){try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.0001;master.connect(ac.destination);master.gain.exponentialRampToValueAtTime(Math.max(.0002,.625*SET.music*SET.vol),ac.currentTime+2.5);
+  const rv=ac.createConvolver(),rl=ac.sampleRate*2.6,ir=ac.createBuffer(2,rl,ac.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<rl;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/rl,3.2)}rv.buffer=ir;const wet=ac.createGain();wet.gain.value=.35;rv.connect(wet);wet.connect(master);
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2400;lp.connect(master);lp.connect(rv);
+  const note=(f,t,d,v)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(lp);o.start(t);o.stop(t+d+.05);
+   const o2=ac.createOscillator(),g2=ac.createGain();o2.frequency.value=f*2.003;g2.gain.setValueAtTime(.0001,t);g2.gain.exponentialRampToValueAtTime(v*.22,t+.008);g2.gain.exponentialRampToValueAtTime(.0001,t+d*.45);o2.connect(g2);g2.connect(lp);o2.start(t);o2.stop(t+d)};
+  const pad=(fs,t,d,v=.03)=>fs.forEach(f=>{[-6,6].forEach(dt=>{const o=ac.createOscillator(),g=ac.createGain(),f2=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;f2.type='lowpass';f2.frequency.value=700;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+d*.45);g.gain.linearRampToValueAtTime(.0001,t+d);o.connect(f2);f2.connect(g);g.connect(lp);o.start(t);o.stop(t+d+.1)})});
+  const N=n=>440*2**((n-69)/12),T=ac.currentTime+.3;
+  // slow, sparse: a low string pad under a few piano notes, like a film's opening titles
+  [[[45,52,57],0,5.5],[[41,48,57],5.2,5.5],[[43,50,55],10.4,6]].forEach(([ch,st,d])=>pad(ch.map(N),T+st,d,.022));
+  [[69,1.2],[72,2.6],[76,3.4],[74,5.6],[72,6.8],[69,8.2],[67,10.6],[71,11.8],[74,12.6],[72,14]].forEach(([n,t])=>note(N(n),T+t,3.2,.07));
+  INTRO.tick=v=>{if(!ac)return;const t=ac.currentTime,b=ac.createBuffer(1,ac.sampleRate*.025,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(ac.sampleRate*.0025));const src=ac.createBufferSource(),g=ac.createGain(),hp=ac.createBiquadFilter();hp.type='bandpass';hp.frequency.value=4200;hp.Q.value=1.4;g.gain.value=v;src.buffer=b;src.connect(hp);hp.connect(g);g.connect(master);src.start(t)};
   $('#iMute').hidden=false}catch(e){}}
  $('#iMute').onclick=()=>{if(!master)return;const on=master.gain.value>.01;master.gain.cancelScheduledValues(ac.currentTime);master.gain.setValueAtTime(on?.0001:.625,ac.currentTime);$('#iMute').textContent=on?'Music off':'Music on'};
- function finish(){if(done)return;done=true;cancelAnimationFrame(raf2);el.classList.add('out');if(master){try{master.gain.cancelScheduledValues(ac.currentTime);master.gain.setValueAtTime(master.gain.value,ac.currentTime);master.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+1.8);setTimeout(()=>ac.close(),2200)}catch(e){}}setTimeout(()=>{el.hidden=true;el.classList.remove('out');sv.innerHTML=''},1300);try{localStorage.setItem('wb-intro','1')}catch(e){}}
+ function finish(){if(done)return;done=true;cancelAnimationFrame(raf2);el.classList.add('out');if(master){try{master.gain.cancelScheduledValues(ac.currentTime);master.gain.setValueAtTime(master.gain.value,ac.currentTime);master.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+1.8);setTimeout(()=>ac.close(),2200)}catch(e){}}setTimeout(()=>{el.hidden=true;el.classList.remove('out');film.remove();$('#iTitle').style.opacity='';$('#iGo').hidden=true},1300);try{localStorage.setItem('wb-intro','1')}catch(e){}}
  $('#iSkip').onclick=finish;
- let rung=false,lastTick=0;
+ const cam=(id,s,x,y,r=0)=>{Q(id).style.transform=`translate(${R2(x)}%,${R2(y)}%) scale(${R2(s*1000)/1000}) rotate(${R2(r*100)/100}deg)`},op=(id,v)=>{Q(id).style.opacity=R2(v*1000)/1000};
+ let lastTick=0,tickN=0,gf=0;
  function frame(now){if(!t0)t0=now;const t=(now-t0)/1000;
-  if(reduce){const ph=t<4?0:t<8?1:2;ext.setAttribute('opacity',ph===0?1:0);intr.setAttribute('opacity',ph>=1?1:0);camAt(ph===2?760:500,ph===2?450:350,ph===2?2.2:1);fade.setAttribute('opacity',t>11?Math.min(1,(t-11)):0);if(t>12.2)return finish();raf2=requestAnimationFrame(frame);return}
-  const tt=$('#iTitle');tt.style.opacity=t<4?1:Math.max(0,1-(t-4)/1.2);
-  if(t<7.4){const k=ease(cl(.5,6.6,t));camAt(500+77*k,350+105*k,1+3.6*k);const dk=ease(cl(5,6.6,t));door.setAttribute('transform',`translate(520 0) scale(${R2(1-dk*.85)} 1) translate(-520 0)`);if(t>5.1&&!rung){rung=true;INTRO.bell&&INTRO.bell()}
-   fade.setAttribute('opacity',R2(Math.max(0,.35-t*.3)+cl(6.4,7.4,t)*.9));ext.setAttribute('opacity',1);intr.setAttribute('opacity',0)}
-  else{ext.setAttribute('opacity',0);intr.setAttribute('opacity',1);const k=ease(cl(7.6,13.5,t));camAt(500+260*k,350+95*k,1.05+1.2*k);fade.setAttribute('opacity',R2(Math.max(0,.9-(t-7.4)*1.2)+cl(14,15.4,t)));
-   if(pend){const a=Math.sin(t*Math.PI)*12,x=pend.dataset.x,y=pend.dataset.y;pend.setAttribute('transform',`rotate(${R2(a)} ${x} ${y})`)}
-   if(t-lastTick>1){lastTick=t;INTRO.tick&&INTRO.tick()}}
-  if(t>15.5)return finish();raf2=requestAnimationFrame(frame)}
- $('#iGo').onclick=()=>{$('#iGo').hidden=true;music();raf2=requestAnimationFrame(frame)};
+  if(++gf%2)grain();
+  // balance: 2.5 Hz, about 270 degrees of amplitude; escapement ticks 5 times a second
+  const ba=R2(270*Math.sin(t*Math.PI*5));bals.forEach(b=>b.e.setAttribute('transform',`rotate(${ba} ${b.x} ${b.y})`));
+  if(t-lastTick>=.2){lastTick=t;tickN++;INTRO.tick&&INTRO.tick(t<10?.3:.16)}
+  const step=tickN+Math.min(1,(t-lastTick)/.04);rots.forEach(r=>{const sp={escape:6,fourth:.8,third:.1,center:.013}[r.id];r.e.setAttribute('transform',`rotate(${R2((r.id==='escape'?step:t*5)*sp*(r.id==='third'?-1:1))} ${r.x} ${r.y})`)});
+  if(reduce){op('#shA',0);op('#shB',0);op('#shC',1);op('#iBlack',Math.max(0,1-t)+cl(6,7,t));$('#iTitle').style.opacity=t>.5&&t<5.5?1:0;if(t>7.2)return finish();raf2=requestAnimationFrame(frame);return}
+  // shot A: macro balance, 0.4 to 6.2
+  const kA=cl(.3,6.4,t);cam('#shA',lerp(1.16,1.0,ease(kA)),lerp(2,-2,kA),lerp(1.5,-1,kA),lerp(-3,1,kA));op('#shA',cl(.3,1.8,t)*(1-cl(5.4,6.6,t)));op('#shA1',1);
+  // shot B: wide movement, rack focus from soft to sharp, 5.4 to 11
+  const kB=cl(5.4,11.2,t);cam('#shB',lerp(1.34,1.06,ease(kB)),lerp(-3,1,kB),lerp(2,0,kB),lerp(7,0,ease(kB)));op('#shB',cl(5.4,6.6,t)*(1-cl(10.3,11.3,t)));op('#shB0',1-cl(6,7.6,t));
+  // shot C: the finished watch, slow push in, 10.3 to 16
+  const kC=cl(10.3,16.2,t);cam('#shC',lerp(1.0,1.14,ease(kC)),lerp(0,-1.5,kC),lerp(1,-1,kC),lerp(-1.5,0,kC));op('#shC',cl(10.3,11.6,t));
+  if(sweep)sweep.setAttribute('x',R2(lerp(-300,760,cl(11.6,14.4,t))));
+  const ds=new Date(),sec=ds.getSeconds();if(hands&&sec!==lastSec){lastSec=sec;hands.innerHTML=handsSvg(sh.c,ds.getHours()%12||12,ds.getMinutes(),sec,{})}
+  $('#iTitle').style.opacity=R2(cl(1.6,3,t)*(1-cl(4.6,5.6,t)));
+  Q('#iTag').style.opacity=R2(cl(12,13.2,t)*(1-cl(15,15.8,t)));
+  op('#iLeak',.18+.22*Math.sin(t*.7)**2);Q('#iLeak').style.transform=`translateX(${R2(Math.sin(t*.3)*12)}%)`;
+  motes.forEach(m=>{m.y-=m.v*.03;m.x+=Math.sin(t*.6+m.p)*.03;if(m.y<-5)m.y=105;m.m.style.transform=`translate(${R2(m.x)}vw,${R2(m.y)}vh)`;m.m.style.width=m.m.style.height=m.s+'px'});
+  op('#iBlack',Math.max(0,1-t*1.5)+cl(15.6,16.6,t));
+  if(t>16.8)return finish();raf2=requestAnimationFrame(frame)}
+ $('#iGo').onclick=()=>{$('#iGo').hidden=true;build();music();raf2=requestAnimationFrame(frame)};
  $('#iGo').hidden=false;$('#iGo').focus({preventScroll:true})}
 $('#tWs').addEventListener('dblclick',()=>startIntro());
 window.claude?.hot?.snapshot?.(()=>({S,B}));
@@ -1728,6 +1749,6 @@ window.__wb={get S(){return S},get STEPS(){return STEPS},hit,openOv,next,caseSvg
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 18 Dec, 2:15 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 18 Dec, 3:20 PM</div>
 </body>
 </html>
