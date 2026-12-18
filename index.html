@@ -306,7 +306,7 @@ body.up-lamp .bench{box-shadow:inset 0 0 80px rgba(0,0,0,.35),inset 0 0 0 9999px
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" id="defs"></svg>
 <header>
   <h1>Watchmaker's Bench<small>Service vintage mechanical watches, or design your own</small></h1>
-  <nav aria-label="Mode"><button id="tWs" aria-current="page">Workshop</button><button id="tBd">Watch builder</button><button id="flipH">Flip watch</button><button id="shopH">Shop</button><button id="partsH">Parts</button><button id="awH">Awards</button><button id="resetH">Reset</button><button id="fsH" aria-pressed="false">Full screen</button><button id="setH">Settings</button><button id="sndH" aria-pressed="true">Sound on</button></nav>
+  <nav aria-label="Mode"><button id="tWs" aria-current="page">Workshop</button><button id="tBd">Watch builder</button><button id="flipH">Flip watch</button><button id="shopH">Shop</button><button id="upgH">Upgrades</button><button id="partsH">Parts</button><button id="awH">Awards</button><button id="resetH">Reset</button><button id="fsH" aria-pressed="false">Full screen</button><button id="setH">Settings</button><button id="sndH" aria-pressed="true">Sound on</button></nav>
   <div class="stats"><div>Jobs done<b id="stJobs">0</b></div><div>Cash<b id="stEarn">$30</b></div></div>
 </header>
 <main>
@@ -730,10 +730,12 @@ function jobAwards(J,g,ship){const st=loadStats(),jv=S.jv%JOBS.length;st.aw=st.a
  const old=cust.filter(i=>JOBS[i].age>=3);if(old.length&&old.every(i=>best[i]&&best[i]<='B'))award('rustall');
  if(J.chrono&&g==='A')award('chronoA');if(J.engr)award('lauren');if(J.dive&&g==='A')award('deepA');if(J.lvl===8&&g==='A')award('obs');if((st.jobs||0)>=25)award('jobs25');checkCash()}
 function applyUpg(){document.body.classList.toggle('up-mat',own('mat'));document.body.classList.toggle('up-lamp',own('lamp'))}
-function shopHtml(){const st=loadStats(),o=st.own||[];const card=(id,n,d,c,extra='')=>{const have=o.includes(id);return `<div class="up${have?' have':''}">${extra}<b>${n}</b><p>${d}</p><button class="btn${have?'':' pri'}" data-buy="${id}" ${have||st.earn<c?'disabled':''}>${have?'Owned':`Buy for $${c}`}</button></div>`};
- return `<div class="row" style="justify-content:space-between"><h3>Shop</h3><b style="font-size:20px">Cash: $${st.earn}</b></div><p class="mut" style="margin-top:0">Spend what you earn on the bench, the shop, and watches of your own.</p>
+let SHK='shop';function shopHtml(){const st=loadStats(),o=st.own||[];const card=(id,n,d,c,extra='')=>{const have=o.includes(id);return `<div class="up${have?' have':''}">${extra}<b>${n}</b><p>${d}</p><button class="btn${have?'':' pri'}" data-buy="${id}" ${have||st.earn<c?'disabled':''}>${have?'Owned':`Buy for $${c}`}</button></div>`};
+ if(SHK==='upg')return `<div class="row" style="justify-content:space-between"><h3>Upgrades</h3><b style="font-size:20px">Cash: $${st.earn}</b></div><p class="mut" style="margin-top:0">Better tools, a better bench and a better shop. Each one pays for itself over time.</p>
  <h4>Tools and bench</h4><div class="ups">${UPG.filter(u=>u[4]!=='shop').map(u=>card(...u)).join('')}</div>
  <h4>The shop</h4><div class="ups">${UPG.filter(u=>u[4]==='shop').map(u=>card(...u)).join('')}</div>
+ <div class="row" style="margin-top:14px"><button class="btn" id="shopX">Back to the bench</button></div>`;
+ return `<div class="row" style="justify-content:space-between"><h3>Shop</h3><b style="font-size:20px">Cash: $${st.earn}</b></div><p class="mut" style="margin-top:0">Watches of your own to buy, restore, keep or sell. Tools and shop improvements are under Upgrades.</p>
  ${(()=>{const mine=v=>(st.own||[]).includes(v[0])||(st.proj||[]).includes(v[0]),M=VIT.filter(mine),done=M.filter(v=>(st.own||[]).includes(v[0])),wait=M.filter(v=>!(st.own||[]).includes(v[0]));
  return `<div class="mycase"><h4>Your display case</h4><p class="mut" style="margin-top:0">${M.length?'Watches you own. Tap a restored one to see it up close and turn it in 3D, or sell it when you like.':'Empty for now. Buy a watch below, restore it on your bench, and it lands here.'}</p>${done.length?`<div class="ups">${done.map(v=>vitCard(v,st)).join('')}</div>`:''}${wait.length?`<h5 class="mut" style="margin:12px 0 6px">Waiting on your bench to be restored</h5><div class="ups">${wait.map(v=>vitCard(v,st)).join('')}</div>`:''}</div>`})()}
  <h4>For sale: vintage watches, as found</h4><p class="mut" style="margin-top:0">Bought from dealers and house clearances in the state they turned up in. Restore one on your bench and it goes in your display case, worth more the better your work.</p>${(()=>{const L=VIT.filter(v=>!v[4].dive&&!v[4].sport&&!(st.own||[]).includes(v[0])&&!(st.proj||[]).includes(v[0]));return L.length?`<div class="ups">${L.map(v=>vitCard(v,st)).join('')}</div>`:'<p class="mut">You own every one of these.</p>'})()}
@@ -1568,7 +1570,7 @@ $('#flipH').onclick=()=>{setMode('ws');if(ov.classList.contains('on')&&!S.starte
  $('#bench').addEventListener('wheel',wheel,{passive:false});$('#tray').addEventListener('wheel',wheel,{passive:false})}
 $('#boardB').onclick=()=>openOv('board');
 $('#resetH').onclick=()=>{setMode('ws');$('#resetB').click()};
-$('#shopH').onclick=()=>{setMode('ws');openOv('shop')};$('#partsH').onclick=()=>{setMode('ws');openOv('parts')};$('#awH').onclick=()=>{setMode('ws');openOv('awards')};
+$('#shopH').onclick=()=>{setMode('ws');openOv('shop')};$('#upgH').onclick=()=>{setMode('ws');openOv('upg')};$('#partsH').onclick=()=>{setMode('ws');openOv('parts')};$('#awH').onclick=()=>{setMode('ws');openOv('awards')};
 {const hd=document.querySelector('header'),setH=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');setH();new ResizeObserver(setH).observe(hd);
 const fb=$('#fsH'),fsSync=()=>{const on=!!document.fullscreenElement;fb.textContent=on?'Exit full screen':'Full screen';fb.setAttribute('aria-pressed',on)};
 if(!document.fullscreenEnabled)fb.hidden=true;
@@ -1667,7 +1669,7 @@ function openOv(k){ov.classList.add('on');cancelAnimationFrame(raf);
   $('#nRush').onclick=()=>{const cs=loadStats();if(cs.earn>=r){cs.earn-=r;saveStats(cs);S.paidCash=(S.paidCash||0)+r}S.costs+=r;S.took=S.took||{};S.took[p]=1;note(`Rush-ordered a ${PARTN[p].toLowerCase()} ($${r}).`);SFX.play('place');closeOv();save();render();needGate()};
   $('#nStore').onclick=()=>openOv('parts');return}
  if(k==='parts'){ov.innerHTML=partsHtml();ov.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shopX'){ov.onclick=null;closeOv();if(S.started)needGate();return}if(b.id==='pRest'){const st=loadStats(),iv=st.inv=st.inv||{},tk=S.took||{},w=needs(JJ()).filter(x=>!tk[x]&&!(iv[x]>0)),c=w.reduce((a,x)=>a+PARTS.find(p=>p[0]===x)[3],0);if(st.earn<c)return;st.earn-=c;w.forEach(x=>iv[x]=(iv[x]||0)+1);saveStats(st);showStats();SFX.play('place');toast(`Stocked up: ${w.map(x=>PARTN[x].toLowerCase()).join(', ')}.`);ov.innerHTML=partsHtml();updDrw();return}if(b.dataset.part){const it=PARTS.find(x=>x[0]===b.dataset.part),q=+b.dataset.q,st=loadStats();if(st.earn<it[3]*q)return;st.earn-=it[3]*q;st.inv=st.inv||{};st.inv[it[0]]=(st.inv[it[0]]||0)+q;saveStats(st);showStats();SFX.play('place');toast(`Bought ${q} × ${it[1].toLowerCase()}.`);ov.innerHTML=partsHtml();updDrw()}};return}
- if(k==='shop'||k==='awards'){ov.innerHTML=k==='shop'?shopHtml():awardsHtml();ov.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shopX'){ov.onclick=null;closeOv();return}if(b.dataset.view){const v=VIT.find(v=>v[0]===b.dataset.view);viewWatch([v[0],v[1],v[2],v[3],vitCfg(v)]);return}
+ if(k==='upg'){SHK='upg';k='shop'}else if(k==='shop')SHK='shop';if(k==='shop'||k==='awards'){ov.innerHTML=k==='shop'?shopHtml():awardsHtml();ov.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shopX'){ov.onclick=null;closeOv();return}if(b.dataset.view){const v=VIT.find(v=>v[0]===b.dataset.view);viewWatch([v[0],v[1],v[2],v[3],vitCfg(v)]);return}
   if(b.dataset.buyv){const v=VIT.find(x=>x[0]===b.dataset.buyv),fp=foundPrice(v),st=loadStats();if(st.earn<fp)return;st.earn-=fp;st.proj=[...(st.proj||[]),v[0]];saveStats(st);showStats();SFX.play('place');vitAw();toast(`Bought the ${v[1].toLowerCase()} as found. It’s on your bench list.`);ov.innerHTML=shopHtml();return}
   if(b.dataset.proj){ov.onclick=null;startJob(projJob(b.dataset.proj));return}
   if(b.dataset.sell){const v=VIT.find(x=>x[0]===b.dataset.sell),val=vitValue(v),st=loadStats();st.own=(st.own||[]).filter(x=>x!==v[0]);if(st.vg)delete st.vg[v[0]];if(st.vcfg)delete st.vcfg[v[0]];if(st.vadd)delete st.vadd[v[0]];st.earn+=val;saveStats(st);showStats();checkCash();SFX.play('tink');toast(`Sold the ${v[1].toLowerCase()} for $${val.toLocaleString()}.`);ov.innerHTML=shopHtml();return}const id=b.dataset.buy;if(id){const it=UPG.find(u=>u[0]===id)||VIT.find(v=>v[0]===id);const st=loadStats();st.own=st.own||[];if(st.own.includes(id)||st.earn<it[3])return;st.earn-=it[3];st.own.push(id);saveStats(st);showStats();applyUpg();SFX.play('place');if(UPG.every(u=>(loadStats().own||[]).includes(u[0])))award('buyall');vitAw();ov.innerHTML=shopHtml()}};return}
@@ -1842,6 +1844,6 @@ window.__wb={get S(){return S},get STEPS(){return STEPS},hit,openOv,next,caseSvg
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 18 Dec, 4:45 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 18 Dec, 4:55 PM</div>
 </body>
 </html>
