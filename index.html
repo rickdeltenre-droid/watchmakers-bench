@@ -139,6 +139,8 @@ body.calm #radial button{animation:none}
 .setm table{width:100%;border-collapse:collapse;font-size:14px}.setm td{padding:4px 6px;border-bottom:1px solid var(--ln)}.setm td:first-child{white-space:nowrap;color:var(--br);font-weight:700;width:38%}
 #gpc{position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border:2.5px solid #f3c64c;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.6),0 0 12px rgba(243,198,76,.6);pointer-events:none;z-index:70;display:none}
 #gpc:after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#f3c64c}
+.mycase{background:linear-gradient(180deg,rgba(217,174,85,.09),rgba(217,174,85,.02));border:1px solid rgba(217,174,85,.35);border-radius:14px;padding:4px 14px 14px;margin:14px 0 6px}
+.mycase h4{margin-top:12px}
 #ask{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
 #ask.on{display:flex}
 #ask .card{max-width:460px;width:100%}
@@ -596,7 +598,10 @@ function shopHtml(){const st=loadStats(),o=st.own||[];const card=(id,n,d,c,extra
  return `<div class="row" style="justify-content:space-between"><h3>Shop</h3><b style="font-size:20px">Cash: $${st.earn}</b></div><p class="mut" style="margin-top:0">Spend what you earn on the bench, the shop, and watches of your own.</p>
  <h4>Tools and bench</h4><div class="ups">${UPG.filter(u=>u[4]!=='shop').map(u=>card(...u)).join('')}</div>
  <h4>The shop</h4><div class="ups">${UPG.filter(u=>u[4]==='shop').map(u=>card(...u)).join('')}</div>
- <h4>Vintage watches, as found</h4><p class="mut" style="margin-top:0">Bought from dealers and house clearances in the state they turned up in. Restore one on your bench and it goes in your display case, worth more the better your work. Sell it when you like. Tap a restored watch to see it up close and turn it in 3D.</p><div class="ups">${VIT.filter(v=>!v[4].dive).map(v=>vitCard(v,st)).join('')}</div><h4>Dive watch collection</h4><p class="mut" style="margin-top:0">Proper tool divers: unidirectional bezels, screw-down crowns and big lume. Every one comes in as found, usually with salt in the bezel. Restoring them means a new crown gasket set from the parts store.</p><div class="ups">${VIT.filter(v=>v[4].dive).map(v=>vitCard(v,st)).join('')}</div>
+ ${(()=>{const mine=v=>(st.own||[]).includes(v[0])||(st.proj||[]).includes(v[0]),M=VIT.filter(mine),done=M.filter(v=>(st.own||[]).includes(v[0])),wait=M.filter(v=>!(st.own||[]).includes(v[0]));
+ return `<div class="mycase"><h4>Your display case</h4><p class="mut" style="margin-top:0">${M.length?'Watches you own. Tap a restored one to see it up close and turn it in 3D, or sell it when you like.':'Empty for now. Buy a watch below, restore it on your bench, and it lands here.'}</p>${done.length?`<div class="ups">${done.map(v=>vitCard(v,st)).join('')}</div>`:''}${wait.length?`<h5 class="mut" style="margin:12px 0 6px">Waiting on your bench to be restored</h5><div class="ups">${wait.map(v=>vitCard(v,st)).join('')}</div>`:''}</div>`})()}
+ <h4>For sale: vintage watches, as found</h4><p class="mut" style="margin-top:0">Bought from dealers and house clearances in the state they turned up in. Restore one on your bench and it goes in your display case, worth more the better your work.</p>${(()=>{const L=VIT.filter(v=>!v[4].dive&&!(st.own||[]).includes(v[0])&&!(st.proj||[]).includes(v[0]));return L.length?`<div class="ups">${L.map(v=>vitCard(v,st)).join('')}</div>`:'<p class="mut">You own every one of these.</p>'})()}
+ <h4>For sale: dive watch collection</h4><p class="mut" style="margin-top:0">Proper tool divers: unidirectional bezels, screw-down crowns and big lume. Every one comes in as found, usually with salt in the bezel. Restoring them means a new crown gasket set from the parts store.</p>${(()=>{const L=VIT.filter(v=>v[4].dive&&!(st.own||[]).includes(v[0])&&!(st.proj||[]).includes(v[0]));return L.length?`<div class="ups">${L.map(v=>vitCard(v,st)).join('')}</div>`:'<p class="mut">You own every one of these.</p>'})()}
  <div class="row" style="margin-top:14px"><button class="btn" id="shopX">Back to the bench</button></div>`}
 function vitCard(v,st){const o=st.own||[],pr=st.proj||[],have=o.includes(v[0]),bought=pr.includes(v[0]),j=JOBS[projJob(v[0])],g=(st.vg||{})[v[0]],fp=foundPrice(v);
  const n=projJob(v[0]),c=JOBS2(n),aged=`<svg viewBox="0 0 600 600" aria-hidden="true">${caseSvg(c,{age:j.age})}${dialSvg(c,{patina:true,age:j.age})}${handsSvg(c,10,9,30,{tarn:j.age>=2})}${crystalSvg(true,j.age,(c).dive)}</svg>`,pic=`<svg viewBox="0 0 600 820" aria-hidden="true">${watchSvg({crystal:'acrylic',mvt:'hand17',...vitCfg(v)},[10,9,30])}</svg>`;
@@ -1612,6 +1617,6 @@ window.__wb={get S(){return S},get STEPS(){return STEPS},hit,openOv,next,caseSvg
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 17 Dec, 6:20 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 17 Dec, 6:10 PM</div>
 </body>
 </html>
