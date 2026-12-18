@@ -141,6 +141,13 @@ body.calm #radial button{animation:none}
 #gpc:after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#f3c64c}
 .mycase{background:linear-gradient(180deg,rgba(217,174,85,.09),rgba(217,174,85,.02));border:1px solid rgba(217,174,85,.35);border-radius:14px;padding:4px 14px 14px;margin:14px 0 6px}
 .mycase h4{margin-top:12px}
+.drw{margin-top:10px}
+.dchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.dchip{font-size:12.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--ln);background:rgba(255,255,255,.03);color:var(--ink)}
+.dchip b{margin-left:3px}.dchip.ok{border-color:rgba(98,209,149,.6);color:#9be6bb}.dchip.bad{border-color:rgba(232,64,90,.7);color:#ff9aa9}.dchip.used{opacity:.55}
+.drawer{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:6px 0 4px;background:rgba(255,255,255,.02)}
+.up.pneed{border-color:rgba(232,64,90,.7)}.up.pin{border-color:rgba(98,209,149,.55)}
+.stk.z{color:var(--mu)}.nd{color:#ff9aa9}.ok{color:#9be6bb}
 #ask{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
 #ask.on{display:flex}
 #ask .card{max-width:460px;width:100%}
@@ -291,7 +298,7 @@ body.up-lamp .bench{box-shadow:inset 0 0 80px rgba(0,0,0,.35),inset 0 0 0 9999px
     <div class="card job">
       <h2 id="jobT">Job: 1960s dress watch, full service</h2>
       <p id="jobD"></p>
-      <div class="stages" id="stages"></div><div class="row" style="margin-top:12px"><button class="btn" id="boardB">Job board</button><button class="btn" id="resetB">Reset game</button></div>
+      <div class="stages" id="stages"></div><div id="drw" class="drw"></div><div class="row" style="margin-top:12px"><button class="btn" id="boardB">Job board</button><button class="btn" id="resetB">Reset game</button></div>
     </div>
     <div class="card step">
       <div class="n" id="stN"></div>
@@ -573,20 +580,56 @@ const AWD=[
 const own=id=>(loadStats().own||[]).includes(id);
 // parts store: stock up at trade price, or rush-order at the bench for half again as much
 const PARTS=[
- ['spring','Alloy mainspring','Unbreakable alloy spring for the 17 and 21 jewel calibres. Fitted at the mainspring bench.',16],
- ['crystal','Domed acrylic crystal','Fresh crystal for a watch whose old one is cracked, fogged or too deep-scratched to polish.',12],
- ['staff','Balance staff','A watch that took a fall usually breaks a balance pivot. Turned to the calibre.',28],
- ['gasket','Crown and case gaskets','A gasket set for a dive case, so it can go back in the water.',6],
- ['oil','Oils and grease','9010, 9020, HP 1300, D5 and 8200 grease. One bottle set lasts three services.',18],
- ['fluid','Cleaning fluids','Cleaning solution and two rinses for the machine. Good for three runs.',15]];
+ ['oil','Oils and grease','9010, 9020, HP 1300, D5 and 8200 grease. Enough for one full service.',18,'sup'],
+ ['fluid','Cleaning fluids','Cleaning solution and two rinses for one run of the machine.',15,'sup'],
+ ['peg','Pegwood sticks','A bundle of sharpened pegwood for pegging out jewel holes. One bundle per service.',4,'sup'],
+ ['cots','Finger cots','Latex finger cots so no skin oil touches the dial. One pair per service.',3,'sup'],
+ ['rodico','Rodico','The blue putty that lifts dust off dials and hands. One stick per service.',5,'sup'],
+ ['polish','Acrylic polish','Fine polish for acrylic crystals. One tube does one crystal properly.',6,'sup'],
+ ['gasket','Crown and case gaskets','A gasket set for a dive case, so it can go back in the water.',6,'rep'],
+ ['spring','Alloy mainspring','Unbreakable alloy spring for the 17 and 21 jewel calibres. Fitted at the mainspring bench.',16,'rep'],
+ ['crystal','Domed acrylic crystal','Fresh crystal for a watch whose old one is cracked, fogged or too deep-scratched to polish.',12,'rep'],
+ ['staff','Balance staff','A watch that took a fall usually breaks a balance pivot. Turned to the calibre.',28,'rep'],
+ ['stem','Winding stem','A new stem for a watch whose old one rusted in the case tube.',9,'rep'],
+ ['clk','Bezel click spring','The little spring that makes a dive bezel click one way only.',7,'rep'],
+ ['crown','Crown','A replacement crown when the old one is worn smooth or no longer seals.',12,'rep'],
+ ['hands','Set of hands','Hour, minute and seconds hands, lumed to match.',14,'rep'],
+ ['cannon','Cannon pinion','Carries the minute hand. Replace it when it has lost its friction and slips.',9,'rep'],
+ ['lsp','Setting lever spring','Holds the setting lever in place. They crack at the bend.',7,'rep'],
+ ['cspr','Click spring','Keeps the click against the ratchet wheel so the mainspring can’t unwind.',6,'rep'],
+ ['jewel','Jewel bearing','A friction-fit ruby jewel for a train bridge or plate.',10,'rep'],
+ ['w3','Third wheel','Brass third wheel and pinion, cut to the calibre.',22,'rep'],
+ ['w4','Fourth wheel','Fourth wheel and pinion. It carries the small seconds.',22,'rep'],
+ ['esc','Escape wheel','Hardened steel escape wheel. Its teeth take every beat.',30,'rep'],
+ ['fork','Pallet fork','Complete pallet fork with both stones set.',35,'rep']];
 const PARTN=Object.fromEntries(PARTS.map(p=>[p[0],p[1]]));
 const rushOf=id=>Math.round(PARTS.find(p=>p[0]===id)[3]*1.5);
 function inv(){const st=loadStats();return st.inv||{}}
+// broken parts a job can turn up when you strip it: [part, found at step, replaced at step, what you see]
+const FAULTS=[['w3','Remove the train wheels','Fit the train wheels','The third wheel has a bent tooth. A new one goes in at rebuild.'],
+ ['w4','Remove the train wheels','Fit the train wheels','The fourth wheel pivot is worn oval. It needs replacing.'],
+ ['esc','Remove the train wheels','Fit the train wheels','Two escape wheel teeth are chipped. It needs a new escape wheel.'],
+ ['fork','Lift out the pallet fork','Fit the pallet fork','The exit stone is loose in the pallet fork. A new fork is the safe fix.'],
+ ['jewel','Peg out the jewel holes','Fit the train bridge','A jewel in the train bridge is cracked. It needs a new jewel before the bridge goes back.'],
+ ['hands','Lift the hands','Fit the hands','The minute hand is bent and its lume is crumbling. A new set of hands is needed.'],
+ ['crown','Release the stem','Refit the crown and stem','The crown is worn smooth and no longer seals. A new crown goes on at casing.'],
+ ['cannon','Pull the cannon pinion','Press on the cannon pinion','The cannon pinion slips: it has lost its friction. It needs replacing.'],
+ ['lsp','Unscrew the setting lever spring','Fit the setting lever spring','The setting lever spring is cracked at the bend.'],
+ ['cspr','Lift off the ratchet wheel','Fit the ratchet wheel','The click spring has lost its tension. Replace it before the ratchet goes back.']];
+function faultsOf(J,L){if((J.lvl||1)<=1)return [];let h=0;for(const ch of String((J.client||'')+(J.proj||'')+(J.lvl||0)+(J.title||'')))h=(h*31+ch.charCodeAt(0))>>>0;
+ const ok=FAULTS.filter(f=>L.some(x=>x.title===f[1])&&L.some(x=>x.title===f[2])),n=Math.min(ok.length,(J.lvl||1)<=4?1:2),out=[];
+ for(let i=0;out.length<n&&i<40;i++){const f=ok[(h+i*7)%ok.length];if(!out.includes(f))out.push(f);h=(h*1103515245+12345)>>>0}return out}
 // what a job needs from the parts drawer
-function needs(J){const n=['fluid','oil'];if(J.broken)n.push('spring');if(J.newCrystal)n.push('crystal');if(J.staff)n.push('staff');if(J.dive)n.push('gasket');return n}
-function partsHtml(){const st=loadStats(),iv=st.inv||{};return `<div class="row" style="justify-content:space-between"><h3>Parts store</h3><b style="font-size:20px">Cash: $${st.earn}</b></div><p class="mut" style="margin-top:0">Stock your drawer at trade price. Run out in the middle of a job and you rush-order at the bench for half again as much.</p>
- <div class="ups">${PARTS.map(([id,n,d,c])=>`<div class="up"><b>${n}</b><p>${d}</p><p class="mut" style="margin:0 0 8px">In your drawer: <b>${iv[id]||0}</b> · rush price $${rushOf(id)}</p><div class="row"><button class="btn pri" data-part="${id}" data-q="1" ${st.earn<c?'disabled':''}>Buy 1 for $${c}</button><button class="btn" data-part="${id}" data-q="3" ${st.earn<c*3?'disabled':''}>Buy 3 for $${c*3}</button></div></div>`).join('')}</div>
- ${S&&S.started?`<p class="mut">This job needs: ${needs(JJ()).map(x=>PARTN[x]+((S.took||{})[x]?' (fitted)':'')).join(', ')}.</p>`:''}
+function needs(J){const L=(typeof S!=='undefined'&&S&&J===JJ()&&STEPS)?STEPS:makeSteps(J),n=[...new Set(L.flatMap(x=>x.need?[].concat(x.need):[]))].filter(x=>!(L===STEPS&&(J._faults||[]).some(f=>f[0]===x)&&!(S.found||[]).includes(x)&&!(S.took||{})[x]));if(J.broken&&!n.includes('spring'))n.push('spring');return n}
+function partsHtml(){const st=loadStats(),iv=st.inv||{},job=typeof S!=='undefined'&&S&&S.started,nd=job?needs(JJ()):[],took=job?(S.took||{}):{};
+ const want=nd.filter(x=>!took[x]&&!(iv[x]>0)),cost=want.reduce((a,x)=>a+PARTS.find(p=>p[0]===x)[3],0);
+ const card=([id,n,d,c])=>`<div class="up${nd.includes(id)&&!took[id]?(iv[id]>0?' pin':' pneed'):''}"><b>${n}</b><p>${d}</p><p class="mut" style="margin:0 0 8px">In your drawer: <b class="stk${iv[id]?'':' z'}">${iv[id]||0}</b> · rush price $${rushOf(id)}${nd.includes(id)?(took[id]?' · <span class="ok">used on this job</span>':' · <b class="nd">this job needs one</b>'):''}</p><div class="row"><button class="btn pri" data-part="${id}" data-q="1" ${st.earn<c?'disabled':''}>Buy 1 for $${c}</button><button class="btn" data-part="${id}" data-q="3" ${st.earn<c*3?'disabled':''}>Buy 3 for $${c*3}</button></div></div>`;
+ const chips=PARTS.filter(p=>iv[p[0]]>0||nd.includes(p[0])).map(([id,n])=>`<span class="dchip${nd.includes(id)&&!took[id]?(iv[id]>0?' ok':' bad'):''}">${n} <b>${iv[id]||0}</b></span>`).join('');
+ return `<div class="row" style="justify-content:space-between"><h3>Parts store</h3><b style="font-size:20px">Cash: $${st.earn}</b></div><p class="mut" style="margin-top:0">Stock your drawer at trade price. Run out in the middle of a job and you rush-order at the bench for half again as much.</p>
+ <div class="drawer"><div class="row" style="justify-content:space-between;align-items:center"><b>Your parts drawer</b>${job?(want.length?`<button class="btn pri" id="pRest" ${st.earn<cost?'disabled':''}>Stock up for this job ($${cost})</button>`:'<span class="ok">Everything this job needs is in stock.</span>'):''}</div>
+ <div class="dchips">${chips||'<span class="mut">Empty.</span>'}</div>${job?`<p class="mut" style="margin:8px 0 0">Green: in stock for this job. Red: this job needs it and the drawer has none.${(JJ()._faults||[]).length?` Broken parts turn up as you strip the watch.`:''}</p>`:''}</div>
+ <h4>Workshop supplies</h4><div class="ups">${PARTS.filter(p=>p[4]==='sup').map(card).join('')}</div>
+ <h4>Replacement parts</h4><div class="ups">${PARTS.filter(p=>p[4]!=='sup').map(card).join('')}</div>
  <div class="row" style="margin-top:14px"><button class="btn" id="shopX">Back to the bench</button></div>`}
 
 const feeOf=j=>Math.round(j.fee*(own('ad')?1.1:1));
@@ -1148,7 +1191,8 @@ function makeSteps(J){const ST=J.stop,L=[
    W('pw','cwh','none','Test start, stop and reset','Step the column wheel with pegwood: start, stop, reset, ten times over.','The hand must start without a jump, stop dead, and snap to zero every time.',{ok:'Start, stop, reset: crisp every time, and the hand lands exactly on zero.'}));}
  if(ST){L.forEach(x=>{if(x.title==='Fit the hands'){x.txt='Press the large seconds hand on at exactly zero, then the minute counter hand at zero.';x.ok='Both hands set at zero and checked through reset.'}if(x.title==='Lift the hands'){x.txt='Press the two hand levers down evenly under the large seconds hand, then the minute counter hand.';x.ok='Seconds hand and minute counter hand are off and in a covered dish.'}});}
  // parts this job uses, taken from the drawer as you reach the step
- {const tag=(t,p)=>{const x=L.find(y=>y.title===t);if(x)x.need=p};tag('Run the cleaning machine','fluid');tag('Oil the train jewels','oil');if(J.staff){tag('Oil the balance jewels','staff')}if(J.dive)tag('Press the dive bezel back on','gasket');if(J.newCrystal){const x=L.find(y=>y.title==='Polish the crystal');Object.assign(x,{t:['pr'],title:'Fit a new crystal',txt:'Press the new domed acrylic crystal in with the case and crystal press.',why:'The old one is past saving: polish would only take off the top layer. Size it to the bezel, then press it home evenly.',need:'crystal',ok:'New crystal pressed in, crystal clear. Time set to now.'})}}
+ {const tag=(t,p)=>{const x=L.find(y=>y.title===t);if(x)x.need=x.need?[...new Set([].concat(x.need,p))]:p};tag('Peg out the jewel holes','peg');tag('Lift off the dial','cots');tag('Clean up the dial','rodico');if(J.age>=3&&!J.dive)tag('Refit the crown and stem','stem');if(J.dive)tag('Press the dive bezel back on','clk');tag('Run the cleaning machine','fluid');tag('Oil the train jewels','oil');if(J.staff){tag('Oil the balance jewels','staff')}if(J.dive)tag('Press the dive bezel back on','gasket');if(J.newCrystal){const x=L.find(y=>y.title==='Polish the crystal');Object.assign(x,{t:['pr'],title:'Fit a new crystal',txt:'Press the new domed acrylic crystal in with the case and crystal press.',why:'The old one is past saving: polish would only take off the top layer. Size it to the bezel, then press it home evenly.',need:'crystal',ok:'New crystal pressed in, crystal clear. Time set to now.'})}tag('Polish the crystal','polish');
+  J._faults=faultsOf(J,L);J._faults.forEach(([pid,at,fix,txt])=>{tag(fix,pid);const x=L.find(y=>y.title===at),old=x.after;x.after=(...a)=>{const r=old&&old(...a);S.found=[...new Set([...(S.found||[]),pid])];save();note('Found: '+txt);setTimeout(()=>toast('🔍 '+txt),350);return r}})}
  L[0].ok=J.look;{const c=L.find(x=>x.title==='Open the snap-on caseback');c.ok=['The caseback pops off. Dull dried oil at every jewel.','The caseback pops off. Inside: thick brown dried oil, dust and the first rust blooming on the steel parts.','The caseback pops off and a smell of damp comes out. A tide line runs across the movement, the steel is rusted and the brass has green verdigris. This one has been underwater.','The caseback pops off and a smell of damp comes out. A tide line runs across the movement, the steel is rusted and the brass has green verdigris. This one has been underwater.'][J.age]}
  return L}
 let STEPS=makeSteps(JOBS[0]);
@@ -1200,7 +1244,10 @@ function vb(id){const P_=PART[id];if(id==='bezel')return '36 36 528 528';let r=P
 function renderTray(){const st=STEPS[S.i],J=JJ();let n=0;const want=st.type==='work'&&(st.a==='add'||st.k.every(k=>!has(k)))?st.k.filter(k=>!S.done.includes(k)):[];
  $('#wells').innerHTML=WELLS.filter(w=>w[0]!=='Chronograph'||J.chrono).map(([t,ids])=>{const got=ids.filter(id=>id==='bezel'?bezOff():!has(id));n+=got.length;return `<div class="well"><h5>${t}</h5><div>${got.map(id=>`<svg class="${PART[id][5]?'s':''} ${want.includes(id)&&S.hint?'want':''}" viewBox="${vb(id)}" data-tid="${id}" tabindex="0" role="button" aria-label="${PART[id][0]}"><title>${PART[id][0]}</title><g filter="url(#${TK(id)})">${mini(id)}</g></svg>`).join('')}</div></div>`}).join('');
  $('#ptN').textContent=n?`${n} part${n>1?'s':''} out. Tap one with a tool to pick it up.`:'Empty. Removed parts land here, sorted by job stage.'}
-function render(){AGE=S.clean?0:JJ().age;const v=view(),st=STEPS[S.i];LROT=JOB().stop?({open:90,train:90,dialside:-90}[v]||0):0;let s='',hd='';
+function updDrw(){const el=document.getElementById('drw');if(!el)return;if(typeof S==='undefined'||!S||!S.started){el.innerHTML='';return}const iv=inv(),tk=S.took||{},nd=needs(JJ());
+ el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center;gap:6px"><span class="mut" style="font-size:13px">Parts drawer for this job</span><button class="btn" id="drwB" style="min-height:30px;padding:3px 10px;font-size:13px">Parts store</button></div><div class="dchips">${nd.map(x=>`<span class="dchip ${tk[x]?'used':iv[x]>0?'ok':'bad'}" title="${tk[x]?'Used on this job':iv[x]>0?'In stock':'Out of stock: buy one or rush-order it at the step'}">${PARTN[x]} <b>${tk[x]?'✓':iv[x]||0}</b></span>`).join('')}</div>`;
+ document.getElementById('drwB').onclick=()=>openOv('parts')}
+function render(){updDrw();AGE=S.clean?0:JJ().age;const v=view(),st=STEPS[S.i];LROT=JOB().stop?({open:90,train:90,dialside:-90}[v]||0):0;let s='',hd='';
  if(v==='front'){const c=JOB();s+=strapSvg(c.stop?'':S.strap)+`<g data-id="crystal" style="cursor:pointer">${caseSvg(c,{age:caseAge(),noBez:bezOff()})}</g>`+(has('dial')?dialSvg(c,{patina:!S.dialClean,age:dialAge(),grime:S.dialClean?0:PK(JJ().age)}):'')+(has('hands')?handsSvg(c,...S.time,{run:S.tick,tarn:!S.clean&&JJ().age>=1}):'')+`<g class="p" data-id="crystal">${crystalSvg(!S.polished,JJ().age,(c).dive)}</g>`}
  else if(v==='caseback'){const c=JOB();s+=strapSvg(c.stop?'':S.strap)+(c.stop?`<g transform="rotate(90 300 300)">${caseSvg(c,{back:true,age:caseAge()})}</g>`:caseSvg(c,{back:true,age:caseAge()}))+`<g class="p" data-id="caseback"><circle cx="300" cy="300" r="248" fill="url(#cs)" stroke="#6d757c" stroke-width="2"/>${dz(f=>`<circle cx="300" cy="300" r="248" fill="${f}"/>`,JJ().metal==='steel'?'steel':'plate')}${AGE?`<circle cx="300" cy="300" r="248" fill="url(#tC)" opacity="${PK(AGE)}" pointer-events="none"/>`:''}${[230,200,120].map(r=>`<circle cx="300" cy="300" r="${r}" fill="none" stroke="#7d858c" stroke-width="1" opacity=".6"/>`).join('')}<text x="300" y="270" text-anchor="middle" font-family="Archivo,sans-serif" font-size="16" letter-spacing="4" fill="#5d656c">${JJ().metal==='steel'?'STAINLESS STEEL':'18K GOLD'}</text><text x="300" y="300" text-anchor="middle" font-family="Archivo,sans-serif" font-size="13" letter-spacing="3" fill="#5d656c">No 418 207</text><text x="300" y="330" text-anchor="middle" font-family="Cormorant Garamond,serif" font-weight="700" font-size="22" letter-spacing="3" fill="#5d656c">${JJ().name}</text>${JJ().engr?`<g font-family="Cormorant Garamond,serif" font-style="italic" font-weight="600" font-size="30" text-anchor="middle"><text x="300.8" y="401" fill="#fff" opacity=".5">${esc(JJ().engr)}</text><text x="300" y="400" fill="#3d4349">${esc(JJ().engr)}</text></g><path d="M215,418 q85,12 170,0" fill="none" stroke="#4a5157" stroke-width="1" opacity=".6"/>`:''}<path d="M286,54 h28 v6 h-28Z" fill="#2c3136"/>${[0,1,2,3].map(k=>`<line x1="${292+k*5}" y1="60" x2="${296+k*5}" y2="76" stroke="#8a9198" stroke-width=".8"/>`).join('')}</g>`}
  else if(v==='open'||v==='train'){if(v==='open'){s+=caseSvg(JOB(),{back:true,age:caseAge()}).replace(/<rect x="10" y="272"[^>]*\/>/,'')+`<circle cx="300" cy="300" r="244" fill="#1d2125"/>`+['cc1','cc2'].filter(k=>!has(k)).map(hole).join('')}else hd=holder();
@@ -1254,9 +1301,10 @@ function apply(id){const st=STEPS[S.i];SFX.play(TOOLSND(S.tool));FX={tool:S.tool
  else say('Good. Still to go: '+st.k.filter(k=>!S.done.includes(k)).map(k=>PART[k][0].toLowerCase()).join(', ')+'.','ok');render()}
 function next(){S.i++;while(STEPS[S.i]&&STEPS[S.i].skipIf&&STEPS[S.i].skipIf())S.i++;S.done=[];S.hint=false;S.miss=0;render();save();needGate()}
 // take the step's part from the drawer, or ask to rush-order it; true if the bench must wait
-function needGate(){const st=STEPS[S.i];if(!st||!st.need)return false;S.took=S.took||{};const p=st.need;if(S.took[p])return false;const cs=loadStats();cs.inv=cs.inv||{};
- if((cs.inv[p]||0)>0){cs.inv[p]--;saveStats(cs);S.took[p]=1;note(`From the parts drawer: ${PARTN[p].toLowerCase()} (${cs.inv[p]} left).`);save();return false}
- openOv('need');return true}
+function needGate(){const st=STEPS[S.i];if(!st||!st.need)return false;S.took=S.took||{};const cs=loadStats();cs.inv=cs.inv||{};
+ for(const p of [].concat(st.need)){if(S.took[p])continue;if((cs.inv[p]||0)>0){cs.inv[p]--;saveStats(cs);S.took[p]=1;note(`From the parts drawer: ${PARTN[p].toLowerCase()} (${cs.inv[p]} left).`);save();continue}
+  S.needP=p;openOv('need');return true}
+ updDrw();return false}
 function askOil(id,st){if(S.oilOk===S.i){apply(id);return}ask('Which lubricant?','Pick the oil or grease for this point.',OILS.map(o=>[o[1],o[0]]),v=>{if(v===st.oil){S.oilOk=S.i;apply(id);if(STEPS[S.i]===st&&st.k.length>1)return say(`Right: ${OILN[v]}. Now the other ${st.k.filter(k=>!S.done.includes(k)).length} jewels.`,'ok');say(`Right: ${OILN[v]} here. `+(st.ok||''),'ok')}else{S.oilBad++;penal(2,`${OILN[v]} is wrong here: it is ${OILS.find(o=>o[0]===v)[2]} You clean it off and try again.`);render()}})}
 function askDir(id,st){const loosen=st.a==='rm';ask(loosen?'Which way do you turn to loosen it?':'Which way do you turn to tighten it?','Look closely at the crown wheel before you decide.',[['Anticlockwise','ccw'],['Clockwise','cw']],v=>{if(v===st.dir){apply(id);note(loosen?'Crown wheel screw: left-hand thread, loosened clockwise.':'Crown wheel screw tightened anticlockwise (left-hand thread).')}else penal(6,loosen?'It bites tighter instead of loosening. Crown wheel screws on this calibre are left-hand threads. You stop before the head snaps.':'It is a left-hand thread: turning that way would strip it. You stop.')})}
 function ask(t,p,opts,cb){$('#askT').textContent=t;$('#askP').textContent=p;$('#askO').innerHTML=opts.map(([l,v])=>`<button class="btn" data-v="${v}">${esc(l)}</button>`).join('')+`<button class="btn" data-v="">Cancel</button>`;$('#ask').classList.add('on');$('#askO button').focus();$('#askO').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#ask').classList.remove('on');if(b.dataset.v)cb(b.dataset.v)}}
@@ -1431,10 +1479,10 @@ function openOv(k){ov.classList.add('on');cancelAnimationFrame(raf);
    const ob=ov.querySelector('#shkOil');if(ob)ob.onclick=()=>ask('Which oil for the cap jewel?','A drop on the flat face of the cap jewel.',OILS.map(o=>[o[1],o[0]]),v=>{if(v==='9010'){S.capOil=1;adv(`Moebius 9010 on the ${J2[j][0]} cap jewel.`,'drop')}else{S.oilBad++;penal(2,`${OILN[v]} is wrong for a balance jewel: it is ${OILS.find(o=>o[0]===v)[2]}`);draw()}});
    ov.querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>{const v=b.dataset.dr;S.capDrop=v;if(v==='half')adv('A drop covering about half the cap jewel: the oil will spread to a neat ring around the pivot.','set');else{S.oilBad++;penal(2,v==='tiny'?'Too little: it will run dry within months and the pivot wears.':'Too much: it floods out past the hole jewel and creeps onto the balance. You wipe it off with Rodico and try again.');draw()}})};
   draw();return}
- if(k==='need'){const p=STEPS[S.i].need,r=rushOf(p),cash=loadStats().earn;ov.innerHTML=`<h3>Out of stock</h3><p>This step needs a <b>${PARTN[p].toLowerCase()}</b> and your parts drawer has none.</p><p class="mut">Rush order: $${r}${cash>=r?'':', taken from the fee because your cash is short'}. The parts store sells it for $${PARTS.find(x=>x[0]===p)[3]}.</p><div class="row"><button class="btn pri" id="nRush">Rush-order it ($${r})</button><button class="btn" id="nStore">Open the parts store</button></div>`;
-  $('#nRush').onclick=()=>{const cs=loadStats();if(cs.earn>=r){cs.earn-=r;saveStats(cs);S.paidCash=(S.paidCash||0)+r}S.costs+=r;S.took=S.took||{};S.took[p]=1;note(`Rush-ordered a ${PARTN[p].toLowerCase()} ($${r}).`);SFX.play('place');closeOv();save();render()};
+ if(k==='need'){const p=S.needP||[].concat(STEPS[S.i].need)[0],r=rushOf(p),cash=loadStats().earn;ov.innerHTML=`<h3>Out of stock</h3><p>This step needs a <b>${PARTN[p].toLowerCase()}</b> and your parts drawer has none.</p><p class="mut">Rush order: $${r}${cash>=r?'':', taken from the fee because your cash is short'}. The parts store sells it for $${PARTS.find(x=>x[0]===p)[3]}.</p><div class="row"><button class="btn pri" id="nRush">Rush-order it ($${r})</button><button class="btn" id="nStore">Open the parts store</button></div>`;
+  $('#nRush').onclick=()=>{const cs=loadStats();if(cs.earn>=r){cs.earn-=r;saveStats(cs);S.paidCash=(S.paidCash||0)+r}S.costs+=r;S.took=S.took||{};S.took[p]=1;note(`Rush-ordered a ${PARTN[p].toLowerCase()} ($${r}).`);SFX.play('place');closeOv();save();render();needGate()};
   $('#nStore').onclick=()=>openOv('parts');return}
- if(k==='parts'){ov.innerHTML=partsHtml();ov.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shopX'){ov.onclick=null;closeOv();if(S.started)needGate();return}if(b.dataset.part){const it=PARTS.find(x=>x[0]===b.dataset.part),q=+b.dataset.q,st=loadStats();if(st.earn<it[3]*q)return;st.earn-=it[3]*q;st.inv=st.inv||{};st.inv[it[0]]=(st.inv[it[0]]||0)+q;saveStats(st);showStats();SFX.play('place');toast(`Bought ${q} × ${it[1].toLowerCase()}.`);ov.innerHTML=partsHtml()}};return}
+ if(k==='parts'){ov.innerHTML=partsHtml();ov.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shopX'){ov.onclick=null;closeOv();if(S.started)needGate();return}if(b.id==='pRest'){const st=loadStats(),iv=st.inv=st.inv||{},tk=S.took||{},w=needs(JJ()).filter(x=>!tk[x]&&!(iv[x]>0)),c=w.reduce((a,x)=>a+PARTS.find(p=>p[0]===x)[3],0);if(st.earn<c)return;st.earn-=c;w.forEach(x=>iv[x]=(iv[x]||0)+1);saveStats(st);showStats();SFX.play('place');toast(`Stocked up: ${w.map(x=>PARTN[x].toLowerCase()).join(', ')}.`);ov.innerHTML=partsHtml();updDrw();return}if(b.dataset.part){const it=PARTS.find(x=>x[0]===b.dataset.part),q=+b.dataset.q,st=loadStats();if(st.earn<it[3]*q)return;st.earn-=it[3]*q;st.inv=st.inv||{};st.inv[it[0]]=(st.inv[it[0]]||0)+q;saveStats(st);showStats();SFX.play('place');toast(`Bought ${q} × ${it[1].toLowerCase()}.`);ov.innerHTML=partsHtml();updDrw()}};return}
  if(k==='shop'||k==='awards'){ov.innerHTML=k==='shop'?shopHtml():awardsHtml();ov.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shopX'){ov.onclick=null;closeOv();return}if(b.dataset.view){const v=VIT.find(v=>v[0]===b.dataset.view);viewWatch([v[0],v[1],v[2],v[3],vitCfg(v)]);return}
   if(b.dataset.buyv){const v=VIT.find(x=>x[0]===b.dataset.buyv),fp=foundPrice(v),st=loadStats();if(st.earn<fp)return;st.earn-=fp;st.proj=[...(st.proj||[]),v[0]];saveStats(st);showStats();SFX.play('place');award('vit');toast(`Bought the ${v[1].toLowerCase()} as found. It’s on your bench list.`);ov.innerHTML=shopHtml();return}
   if(b.dataset.proj){ov.onclick=null;startJob(projJob(b.dataset.proj));return}
@@ -1482,7 +1530,7 @@ function tgRun(get){const c=$('#tgc'),x=c.getContext('2d');let t0=performance.no
   if(ov.classList.contains('on'))raf=requestAnimationFrame(draw)};raf=requestAnimationFrame(draw)}
 
 /* ---------- stats & save ---------- */
-function loadStats(){let d;try{d=JSON.parse(localStorage.getItem('wb-stats'))}catch(e){}const st={jobs:0,earn:30,lvl:1,best:{},c30:1,...(d||{})};if(!st.inv0){st.inv={oil:3,fluid:3,...(st.inv||{})};st.inv0=1;if(d)try{localStorage.setItem('wb-stats',JSON.stringify(st))}catch(e){}}if(d&&!d.c30){st.earn+=30;st.c30=1;try{localStorage.setItem('wb-stats',JSON.stringify(st))}catch(e){}}return st}
+function loadStats(){let d;try{d=JSON.parse(localStorage.getItem('wb-stats'))}catch(e){}const st={jobs:0,earn:30,lvl:1,best:{},c30:1,...(d||{})};if(!st.inv0){st.inv={oil:3,fluid:3,...(st.inv||{})};st.inv0=1;if(d)try{localStorage.setItem('wb-stats',JSON.stringify(st))}catch(e){}}if(!st.inv1){st.inv={peg:3,cots:3,rodico:3,polish:2,...(st.inv||{})};st.inv1=1;if(d)try{localStorage.setItem('wb-stats',JSON.stringify(st))}catch(e){}}if(d&&!d.c30){st.earn+=30;st.c30=1;try{localStorage.setItem('wb-stats',JSON.stringify(st))}catch(e){}}return st}
 function saveStats(s){try{localStorage.setItem('wb-stats',JSON.stringify(s))}catch(e){}showStats()}
 function showStats(){const s=loadStats();$('#stJobs').textContent=s.jobs;$('#stEarn').textContent=(s.earn<0?'−$':'$')+Math.abs(s.earn).toLocaleString()}
 function save(){try{localStorage.setItem('wb-job',JSON.stringify(S))}catch(e){}}
@@ -1618,6 +1666,6 @@ window.__wb={get S(){return S},get STEPS(){return STEPS},hit,openOv,next,caseSvg
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 17 Dec, 6:40 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 17 Dec, 6:50 PM</div>
 </body>
 </html>
