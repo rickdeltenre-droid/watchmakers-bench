@@ -1305,11 +1305,12 @@ const GP={x:innerWidth/2,y:innerHeight/2,prev:[],last:0,idle:0};
 function gpClick(){const el=document.elementFromPoint(GP.x,GP.y);if(!el)return;const o={bubbles:true,cancelable:true,clientX:GP.x,clientY:GP.y,view:window};el.dispatchEvent(new PointerEvent('pointerdown',o));el.dispatchEvent(new MouseEvent('mousedown',o));el.dispatchEvent(new PointerEvent('pointerup',o));el.dispatchEvent(new MouseEvent('mouseup',o));el.dispatchEvent(new MouseEvent('click',o));const f=el.closest('input,select,button');if(f&&f.focus)f.focus();if(f&&f.tagName==='SELECT'){const n=f.options.length;f.selectedIndex=(f.selectedIndex+1)%n;f.dispatchEvent(new Event('change',{bubbles:true}))}}
 function gpBack(){if($('#setM').classList.contains('on'))return closeSet();if($('#ask').classList.contains('on')){const c=[...$('#askO').querySelectorAll('button')].pop();if(c)c.click();return}if(!rad.hidden)return closeRad();const x=document.querySelector('#ov.on #ovX,#ov.on .x,#ov.on [data-close]');if(x){x.click();return}document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))}
 function gpTool(d){const ids=TOOLS.map(t=>t[0]),i=ids.indexOf(S.tool),n=ids.length,j=i<0?(d>0?0:n-1):(i+d+n)%n;pickTool(ids[j],true)}
-function gpLoop(t){const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[],p=pads[0],cur=$('#gpc');
- if(p&&SET.pad){const dt=Math.min(50,t-(GP.last||t)),dz=v=>Math.abs(v)<.18?0:v*Math.abs(v),bt=i=>!!(p.buttons[i]&&p.buttons[i].pressed),hit=i=>bt(i)&&!GP.prev[i];
-  let vx=dz(p.axes[0]||0),vy=dz(p.axes[1]||0);if(bt(14))vx=-.6;if(bt(15))vx=.6;if(bt(12))vy=-.6;if(bt(13))vy=.6;
+function gpLoop(t){const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[],p=pads.find(q=>q.mapping==='standard'&&q.connected!==false),cur=$('#gpc');
+ if(p&&SET.pad&&!GP.live){const pr=p.buttons.map(b=>!!b.pressed);if(GP.prev.length&&pr.some((x,i)=>x&&GP.prev[i]===false))GP.live=true;GP.prev=pr;if(cur.style.display!=='none')cur.style.display='none'}
+ else if(p&&SET.pad){const dt=Math.min(50,t-(GP.last||t)),GA=GP.arm||(GP.arm=[]),ax=i=>{const v=p.axes[i]||0;if(Math.abs(v)<.1)GA[i]=1;return GA[i]?v:0},dz=v=>Math.abs(v)<.18?0:v*Math.abs(v),bt=i=>!!(p.buttons[i]&&p.buttons[i].pressed),hit=i=>bt(i)&&!GP.prev[i];
+  let vx=dz(ax(0)),vy=dz(ax(1));if(bt(14))vx=-.6;if(bt(15))vx=.6;if(bt(12))vy=-.6;if(bt(13))vy=.6;
   const sp=1.1*SET.padSpd*dt;if(vx||vy){GP.x=Math.max(0,Math.min(innerWidth-1,GP.x+vx*sp));GP.y=Math.max(0,Math.min(innerHeight-1,GP.y+vy*sp));GP.idle=0;const el=document.elementFromPoint(GP.x,GP.y);if(el)el.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,clientX:GP.x,clientY:GP.y}))}
-  const sy=dz(p.axes[3]||0);if(sy){const sc=document.elementFromPoint(GP.x,GP.y)?.closest('.setm,.side,#tray,.ov,#ov')||document.scrollingElement;sc.scrollBy(0,sy*dt*1.2)}
+  const sy=dz(ax(3));if(sy&&GP.idle<8000){const sc=document.elementFromPoint(GP.x,GP.y)?.closest('.setm,.side,#tray,.ov,#ov')||document.scrollingElement;sc.scrollBy(0,sy*dt*1.2)}
   if(p.buttons.some(b=>b.pressed))GP.idle=0;else GP.idle+=dt;
   cur.style.display=GP.idle<8000?'block':'none';cur.style.transform=`translate(${GP.x}px,${GP.y}px)`;
   if(hit(0))gpClick();if(hit(1))gpBack();
@@ -1617,6 +1618,6 @@ window.__wb={get S(){return S},get STEPS(){return STEPS},hit,openOv,next,caseSvg
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 17 Dec, 6:30 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 17 Dec, 6:40 PM</div>
 </body>
 </html>
