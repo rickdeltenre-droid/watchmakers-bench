@@ -122,6 +122,23 @@ main{max-width:1320px;margin:0 auto;padding:16px max(16px,2vw) 40px}
 .chk input{width:20px;height:20px;accent-color:var(--ac)}
 .prog{height:10px;background:var(--pn2);border-radius:5px;overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:var(--br);transition:width 1.4s linear}
+body.calm .spk{animation:none;opacity:.7}body.calm .scr,body.calm .spinout .scr,body.calm .spinoutR .scr,body.calm .screwin .scr,body.calm .screwinR .scr,body.calm .ring,body.calm .osc,body.calm .sec,body.calm .fxs,body.calm .wig,body.calm .pinch,body.calm .lift,body.calm .spinout,body.calm .drop,body.calm .spin,body.calm .drip,body.calm .puff,body.calm .pop,body.calm .rub{animation:none}
+body.calm #radial button{animation:none}
+@media(min-width:1200px){body.lefty #ws{grid-template-columns:clamp(360px,24vw,460px) minmax(0,1fr) 252px!important;grid-template-areas:"side bench tools"!important}}
+.setm{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:flex-start;justify-content:center;z-index:60;padding:24px 16px;overflow-y:auto}
+.setm.on{display:flex}
+.setm .card{max-width:620px;width:100%}
+.setm h3{margin:0 0 4px;font-size:22px}
+.setm h4{margin:18px 0 8px;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--br)}
+.setm .sr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--ln)}
+.setm .sr label{font-size:15px}.setm .sr small{display:block;color:var(--mu);font-size:12.5px}
+.setm input[type=range]{width:100%;accent-color:var(--br)}
+.setm input[type=checkbox]{width:22px;height:22px;accent-color:var(--br);justify-self:end}
+.setm select{background:var(--pn);color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:6px 8px;font:inherit}
+.setm .rv{display:flex;gap:8px;align-items:center}.setm .rv b{min-width:44px;text-align:right;font-size:13px;color:var(--mu)}
+.setm table{width:100%;border-collapse:collapse;font-size:14px}.setm td{padding:4px 6px;border-bottom:1px solid var(--ln)}.setm td:first-child{white-space:nowrap;color:var(--br);font-weight:700;width:38%}
+#gpc{position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border:2.5px solid #f3c64c;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.6),0 0 12px rgba(243,198,76,.6);pointer-events:none;z-index:70;display:none}
+#gpc:after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#f3c64c}
 #ask{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
 #ask.on{display:flex}
 #ask .card{max-width:460px;width:100%}
@@ -253,7 +270,7 @@ body.up-lamp .bench{box-shadow:inset 0 0 80px rgba(0,0,0,.35),inset 0 0 0 9999px
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" id="defs"></svg>
 <header>
   <h1>Watchmaker's Bench<small>Service vintage mechanical watches, or design your own</small></h1>
-  <nav aria-label="Mode"><button id="tWs" aria-current="page">Workshop</button><button id="tBd">Watch builder</button><button id="flipH">Flip watch</button><button id="shopH">Shop</button><button id="partsH">Parts</button><button id="awH">Awards</button><button id="resetH">Reset</button><button id="fsH" aria-pressed="false">Full screen</button><button id="sndH" aria-pressed="true">Sound on</button></nav>
+  <nav aria-label="Mode"><button id="tWs" aria-current="page">Workshop</button><button id="tBd">Watch builder</button><button id="flipH">Flip watch</button><button id="shopH">Shop</button><button id="partsH">Parts</button><button id="awH">Awards</button><button id="resetH">Reset</button><button id="fsH" aria-pressed="false">Full screen</button><button id="setH">Settings</button><button id="sndH" aria-pressed="true">Sound on</button></nav>
   <div class="stats"><div>Jobs done<b id="stJobs">0</b></div><div>Cash<b id="stEarn">$30</b></div></div>
 </header>
 <main>
@@ -299,11 +316,15 @@ body.up-lamp .bench{box-shadow:inset 0 0 80px rgba(0,0,0,.35),inset 0 0 0 9999px
 </main>
 
 <div class="intro" id="intro" hidden><svg id="isv" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="it" id="iTitle"><h2>Watchmaker's Bench</h2><p>A small repair shop, an old watch, a quiet evening</p></div><button class="go" id="iGo">Enter the shop</button><div class="ib"><button id="iMute" hidden>Music on</button><button id="iSkip">Skip intro</button></div></div>
+<div id="setM" class="setm" role="dialog" aria-modal="true" aria-label="Settings"><div class="card" id="setC"></div></div><div id="gpc"></div>
 <div id="ask"><div class="card"><h3 id="askT"></h3><p id="askP"></p><div class="opts" id="askO"></div></div></div>
 
 <script>
 {
 const $=s=>document.querySelector(s);
+const SETD={vol:1,fx:1,amb:1,music:1,clock:true,flip:'full',tex:'high',anim:true,scale:1,keys:true,wheel:true,tips:true,lefty:false,pad:true,padSpd:1};
+let SET={...SETD};try{Object.assign(SET,JSON.parse(localStorage.getItem('wb-set')||'{}'))}catch(e){}
+const saveSet=()=>{try{localStorage.setItem('wb-set',JSON.stringify(SET))}catch(e){}};
 const R2=v=>Math.round(v*10)/10;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pol=(cx,cy,r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];
@@ -404,7 +425,7 @@ function scene3D(o){const{old,nw,c,cased,ag,strap,sz}=o,M=METAL[c.metal],k=sz/60
  const R=(cased?262:236)*k,T=(cased?72:34)*k,base=cased?M.m:'#a9b0b6',dk=cased?M.d:'#6c7378',lt=cased?'#fff8e8':'#eef2f4';
  const gr0=ag?`linear-gradient(rgba(52,38,18,${(.12+.55*PK(ag)).toFixed(2)}),rgba(52,38,18,${(.12+.55*PK(ag)).toFixed(2)})),`:'';
  // aged metal keeps its grime, pitting and rust on the sides too: each facet gets its own patch of the same textures the flat drawing uses
- const TS=Math.max(64,Math.round(300*k)),rs=c.metal==='steel'&&ag>=2,G=(ox=Math.random()*TS,oy=Math.random()*TS)=>ag?`var(--t3C) ${-Math.round(ox)}px ${-Math.round(oy)}px / ${TS}px ${TS}px,`+(rs?`var(--t3R) ${-Math.round(ox*1.3+TS/3)}px ${-Math.round(oy)}px / ${TS}px ${TS}px,`:'')+gr0:'';
+ const TS=Math.max(64,Math.round((SET.tex==='low'?150:300)*k)),rs=c.metal==='steel'&&ag>=2,G=(ox=Math.random()*TS,oy=Math.random()*TS)=>ag?`var(--t3C) ${-Math.round(ox)}px ${-Math.round(oy)}px / ${TS}px ${TS}px,`+(rs?`var(--t3R) ${-Math.round(ox*1.3+TS/3)}px ${-Math.round(oy)}px / ${TS}px ${TS}px,`:'')+gr0:'';
  const st=document.createElement('div');st.className='w3d';st.style.cssText=`width:${sz}px;height:${sz}px;perspective:${Math.round(sz*3.2)}px;pointer-events:none`;if(ag){st.style.setProperty('--t3C',`url(${TEX.at('tC',TS)})`);st.style.setProperty('--t3R',`url(${TEX.at('tR',TS)})`)}
  const strip=h=>h.replace(/\sid="[^"]*"/g,'');
  const box=(w,h,tf,bg,extra='')=>`<div style="position:absolute;left:${(sz-w)/2}px;top:${(sz-h)/2}px;width:${w}px;height:${h}px;transform:${tf};background:${bg};backface-visibility:hidden;${extra}"></div>`;
@@ -479,7 +500,7 @@ function viewWatch(v){if(!v)return;const c={crystal:'acrylic',mvt:'hand17',sec:'
  const close=()=>{cancelAnimationFrame(raf2);removeEventListener('keydown',key);w.remove()},key=e=>{if(e.key==='Escape')close()};addEventListener('keydown',key);
  w.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='x')return close();auto=a==='spin';vt=0;if(a==='front')goal=[near(0),8];if(a==='back')goal=[near(Math.PI),8];if(a==='side')goal=[near(Math.PI/2),10]};
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)auto=false;draw();raf2=requestAnimationFrame(loop)}
-function flipAnim(apply){const sv=$('#sv');if(flipping)return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){apply();return}
+function flipAnim(apply){const sv=$('#sv');if(flipping)return;if(SET.flip==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches){apply();return}
  flipping=true;SFX.play('place');const v0=view(),cased=v0==='front'||v0==='caseback',c=JOB(),M=METAL[c.metal],ag=cased?caseAge():0;
  const old=sv.innerHTML;let ok=true;try{apply()}catch(e){ok=false}const nw=sv.innerHTML;if(!ok){flipping=false;return}
  const host=sv.parentElement,hr=host.getBoundingClientRect(),r=sv.getBoundingClientRect(),sz=Math.min(r.width,r.height);
@@ -569,10 +590,10 @@ function chargeNow(c,what){if(!c)return;const cs=loadStats();if(cs.earn>=c){cs.e
 function startJob(n){S=fresh(n);S.started=true;const J=JJ();$('#jobT').textContent=(J.proj?'Restoring: ':'Job: ')+J.t;$('#jobD').textContent=`${J.mv}, ${J.bph.toLocaleString()} beats per hour. Level ${J.lvl}. ${J.client}: “${J.note}”`;closeOv();say('Watch on the bench. Pick up the loupe and look it over.');render();save()}
 function awardsHtml(){const st=loadStats(),A=st.ach||{},n=Object.keys(A).length;return `<div class="row" style="justify-content:space-between"><h3>Awards</h3><b>${n} of ${AWD.length}</b></div><div class="aws">${AWD.map(a=>`<div class="aw${A[a[0]]?' got':''}"><span class="medal" aria-hidden="true">${A[a[0]]?'🏅':'○'}</span><div><b>${a[1]}</b><p>${a[2]}${a[3]?` Reward $${a[3]}.`:''}</p></div></div>`).join('')}</div><div class="row" style="margin-top:14px"><button class="btn" id="shopX">Back to the bench</button></div>`}
 
-const SFX=(()=>{let ac=null,out=null,amb=null,on=localStorage.getItem('wb-snd')!=='off',nb=null,timer=0,clockT=0;
- const init=()=>{if(ac)return true;try{ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=on?1.125:0;{const lim=ac.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=2;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.15;out.connect(lim);lim.connect(ac.destination)}const n=ac.sampleRate*2;nb=ac.createBuffer(1,n,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return true}catch(e){return false}};
- const noise=(t,dur,f,q,g,type='bandpass')=>{const s=ac.createBufferSource();s.buffer=nb;s.loop=true;const bf=ac.createBiquadFilter();bf.type=type;bf.frequency.value=f;bf.Q.value=q;const v=ac.createGain();v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+Math.min(.01,dur/4));v.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(bf);bf.connect(v);v.connect(out);s.start(t,Math.random()*1.5);s.stop(t+dur+.05);return {bf,v}};
- const tone=(t,dur,f,g,type='sine',f2)=>{const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);const v=ac.createGain();v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(v);v.connect(out);o.start(t);o.stop(t+dur+.05)};
+const SFX=(()=>{let ac=null,out=null,fxG=null,ambG=null,bus=null,amb=null,on=localStorage.getItem('wb-snd')!=='off',nb=null,timer=0,clockT=0;
+ const init=()=>{if(ac)return true;try{ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.gain.value=on?1.125*SET.vol:0;fxG=ac.createGain();ambG=ac.createGain();fxG.gain.value=SET.fx;ambG.gain.value=SET.amb;fxG.connect(out);ambG.connect(out);bus=fxG;{const lim=ac.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=2;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.15;out.connect(lim);lim.connect(ac.destination)}const n=ac.sampleRate*2;nb=ac.createBuffer(1,n,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return true}catch(e){return false}};
+ const noise=(t,dur,f,q,g,type='bandpass')=>{const s=ac.createBufferSource();s.buffer=nb;s.loop=true;const bf=ac.createBiquadFilter();bf.type=type;bf.frequency.value=f;bf.Q.value=q;const v=ac.createGain();v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+Math.min(.01,dur/4));v.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(bf);bf.connect(v);v.connect(bus);s.start(t,Math.random()*1.5);s.stop(t+dur+.05);return {bf,v}};
+ const tone=(t,dur,f,g,type='sine',f2)=>{const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);const v=ac.createGain();v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.005);v.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(v);v.connect(bus);o.start(t);o.stop(t+dur+.05)};
  const fx={
   screw(){const t=ac.currentTime;for(let i=0;i<7;i++){const k=t+i*.075+Math.random()*.02;noise(k,.025,3200+Math.random()*1500,6,.09);tone(k,.02,5200+Math.random()*800,.012)}noise(t,.55,900,1,.015)},
   tick(){const t=ac.currentTime;noise(t,.03,4200,8,.08);tone(t,.03,6200,.012)},
@@ -586,14 +607,14 @@ const SFX=(()=>{let ac=null,out=null,amb=null,on=localStorage.getItem('wb-snd')!
  };
  // ambience: soft room tone, a wall clock, and now and then a machine somewhere in the shop
  function machine(){if(!ac||!on)return;const t=ac.currentTime,dur=4+Math.random()*5,kind=Math.random();const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(kind<.5?.018:.012,t+1.2);g.gain.setValueAtTime(kind<.5?.018:.012,t+dur-1.2);g.gain.linearRampToValueAtTime(.0001,t+dur);
-  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=kind<.5?900:600;g.connect(out);lp.connect(g);
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=kind<.5?900:600;g.connect(ambG);lp.connect(g);
   if(kind<.5){const o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(60,t);o.frequency.linearRampToValueAtTime(95,t+1.2);o.frequency.setValueAtTime(95,t+dur-1.2);o.frequency.linearRampToValueAtTime(40,t+dur);o.connect(lp);o.start(t);o.stop(t+dur+.1);const s=ac.createBufferSource();s.buffer=nb;s.loop=true;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2400;bp.Q.value=2;const sg=ac.createGain();sg.gain.value=.35;s.connect(bp);bp.connect(sg);sg.connect(lp);s.start(t);s.stop(t+dur+.1)}
   else{const o=ac.createOscillator();o.type='square';o.frequency.value=50;const o2=ac.createOscillator();o2.frequency.value=100;const lfo=ac.createOscillator();lfo.frequency.value=3;const lg=ac.createGain();lg.gain.value=4;lfo.connect(lg);lg.connect(o.frequency);o.connect(lp);o2.connect(lp);[o,o2,lfo].forEach(x=>{x.start(t);x.stop(t+dur+.1)})}
   timer=setTimeout(machine,(35+Math.random()*55)*1000)}
- function clock(){if(!ac)return;if(on&&!document.hidden){const t=ac.currentTime;noise(t,.03,clockT++%2?2300:2000,10,.022)}clockT2=setTimeout(clock,1000)}let clockT2=0;
- function startAmb(){if(amb||!ac)return;amb=ac.createBufferSource();amb.buffer=nb;amb.loop=true;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;const g=ac.createGain();g.gain.value=.035;amb.connect(lp);lp.connect(g);g.connect(out);amb.start();clock();timer=setTimeout(machine,12000)}
- const api={play(n){if(!on||!init())return;if(ac.state==='suspended')ac.resume();startAmb();try{fx[n]&&fx[n]()}catch(e){}},wake(){if(!on||!init())return;if(ac.state==='suspended')ac.resume();startAmb()},
-  get on(){return on},toggle(){on=!on;localStorage.setItem('wb-snd',on?'on':'off');if(on){init();if(ac.state==='suspended')ac.resume();startAmb()}if(out)out.gain.setTargetAtTime(on?1.125:0,ac.currentTime,.05);return on}};
+ function clock(){if(!ac)return;if(on&&SET.clock&&!document.hidden){const t=ac.currentTime;bus=ambG;noise(t,.03,clockT++%2?2300:2000,10,.022);bus=fxG}clockT2=setTimeout(clock,1000)}let clockT2=0;
+ function startAmb(){if(amb||!ac)return;amb=ac.createBufferSource();amb.buffer=nb;amb.loop=true;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;const g=ac.createGain();g.gain.value=.035;amb.connect(lp);lp.connect(g);g.connect(ambG);amb.start();clock();timer=setTimeout(machine,12000)}
+ const api={apply(){if(!ac)return;const t=ac.currentTime;out.gain.setTargetAtTime(on?1.125*SET.vol:0,t,.05);fxG.gain.setTargetAtTime(SET.fx,t,.05);ambG.gain.setTargetAtTime(SET.amb,t,.05)},play(n){if(!on||!init())return;if(ac.state==='suspended')ac.resume();startAmb();try{fx[n]&&fx[n]()}catch(e){}},wake(){if(!on||!init())return;if(ac.state==='suspended')ac.resume();startAmb()},
+  get on(){return on},toggle(){on=!on;localStorage.setItem('wb-snd',on?'on':'off');if(on){init();if(ac.state==='suspended')ac.resume();startAmb()}if(out)out.gain.setTargetAtTime(on?1.125*SET.vol:0,ac.currentTime,.05);return on}};
  return api})();
 const TOOLSND=t=>SD[t]?'screw':t==='tw2'||t==='tw5'?'place':t==='oi'?'tink':t==='bl'?'puff':t==='kn'?'pop':t==='pr'||t==='cps'||t==='cp'||t==='hs'?'press':t==='ro'||t==='pw'||t==='po'?'place':'tick';
 
@@ -1205,7 +1226,7 @@ $('#wells').addEventListener('click',e=>{const g=e.target.closest('[data-tid]');
 $('#wells').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('[data-tid]');if(g){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}}});
 sv.addEventListener('click',e=>{const g=e.target.closest('[data-id]');if(g)hit(g.dataset.id)});
 const tip=$('#tip');
-sv.addEventListener('pointermove',e=>{const g=e.target.closest('[data-id]');if(!g){tip.style.display='none';return}const r=$('#bench').getBoundingClientRect();tip.textContent=PART[g.dataset.id][0];tip.style.display='block';tip.style.left=Math.min(r.width-160,e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+14)+'px'});
+sv.addEventListener('pointermove',e=>{const g=e.target.closest('[data-id]');if(!g||!SET.tips){tip.style.display='none';return}const r=$('#bench').getBoundingClientRect();tip.textContent=PART[g.dataset.id][0];tip.style.display='block';tip.style.left=Math.min(r.width-160,e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+14)+'px'});
 sv.addEventListener('pointerleave',()=>tip.style.display='none');
 const HK=['lp','sd08','sd10','sd12','sd14','tw2','tw5','oi','bl','hl'];const KEYN=k=>k===9?'0':String(k+1);
 $('#tray').innerHTML=TOOLS.map(([id,n,ic])=>`<button class="tool" data-t="${id}" aria-pressed="false" title="${n}${HK.includes(id)?' (key '+KEYN(HK.indexOf(id))+')':''}">${HK.includes(id)?`<span class="kb">${KEYN(HK.indexOf(id))}</span>`:''}<svg viewBox="0 0 64 64">${ic}</svg>${n}</button>`).join('');
@@ -1213,9 +1234,55 @@ const ICON=id=>`<svg viewBox="0 0 64 64">${(TOOLS.find(t=>t[0]===id)||[])[2]||''
 function pickTool(id,force){S.tool=!force&&S.tool===id?null:id;if(S.tool){S.recent=[S.tool,...(S.recent||[]).filter(x=>x!==S.tool)].slice(0,4)}say(S.tool?`Picked up: ${TOOL[S.tool]}. Now tap a part.`:'Tool put down.');render();const b=S.tool&&document.querySelector(`.tool[data-t="${S.tool}"]`),tr=$('#tray');if(b)tr.scrollTo({left:b.offsetLeft-tr.clientWidth/2+b.offsetWidth/2,top:b.offsetTop-tr.clientHeight/2+b.offsetHeight/2,behavior:'smooth'})}
 $('#tray').addEventListener('click',e=>{const b=e.target.closest('.tool');if(b)pickTool(b.dataset.t)});
 $('#recent').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)pickTool(b.dataset.r,true)});
-document.addEventListener('keydown',e=>{if(mode!=='ws'||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(document.activeElement.tagName)||$('#ask').classList.contains('on'))return;if(e.key==='Escape'){closeRad();return}const k=e.key==='0'?9:/^[1-9]$/.test(e.key)?+e.key-1:-1;if(k<0)return;e.preventDefault();pickTool(HK[k],true)});
+document.addEventListener('keydown',e=>{if(!SET.keys||$('#setM').classList.contains('on')||mode!=='ws'||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(document.activeElement.tagName)||$('#ask').classList.contains('on'))return;if(e.key==='Escape'){closeRad();return}const k=e.key==='0'?9:/^[1-9]$/.test(e.key)?+e.key-1:-1;if(k<0)return;e.preventDefault();pickTool(HK[k],true)});
 const rad=$('#radial');function closeRad(){rad.hidden=true;rad.innerHTML=''}
-$('#bench').addEventListener('contextmenu',e=>{if(mode!=='ws'||ov.classList.contains('on'))return;e.preventDefault();const br=$('#bench').getBoundingClientRect();const R0=Math.min(110,br.width*.22);const x=Math.max(R0+40,Math.min(br.width-R0-40,e.clientX-br.left)),y=Math.max(R0+40,Math.min(br.height-R0-40,e.clientY-br.top));
+/* ---------- settings ---------- */
+function applySet(){document.body.classList.toggle('calm',!SET.anim);document.body.classList.toggle('lefty',!!SET.lefty);document.body.style.zoom=SET.scale==1?'':SET.scale;SFX.apply();if(!SET.tips)$('#tip').style.display='none';if(!SET.pad)$('#gpc').style.display='none'}
+function renderSet(){const pc=v=>Math.round(v*100)+'%',R=(k,l,sub,min,max,st)=>`<div class="sr"><label for="s_${k}">${l}${sub?`<small>${sub}</small>`:''}</label><div class="rv"><input type="range" id="s_${k}" data-k="${k}" min="${min}" max="${max}" step="${st}" value="${SET[k]}"><b>${pc(SET[k])}</b></div></div>`,
+ C=(k,l,sub)=>`<div class="sr"><label for="s_${k}">${l}${sub?`<small>${sub}</small>`:''}</label><input type="checkbox" id="s_${k}" data-k="${k}" ${SET[k]?'checked':''}></div>`,
+ O=(k,l,sub,opts)=>`<div class="sr"><label for="s_${k}">${l}${sub?`<small>${sub}</small>`:''}</label><select id="s_${k}" data-k="${k}">${opts.map(([v,t])=>`<option value="${v}" ${String(SET[k])===String(v)?'selected':''}>${t}</option>`).join('')}</select></div>`;
+ const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];
+ $('#setC').innerHTML=`<h3>Settings</h3><p class="mut" style="margin:0">Saved in this browser.</p>
+ <h4>Audio</h4>${R('vol','Master volume','',0,1.5,.05)}${R('fx','Tool and bench sounds','Screws, clicks, tweezers, the cleaning machine',0,1.5,.05)}${R('amb','Workshop ambience','Room tone and the machines out back',0,1.5,.05)}${C('clock','Wall clock ticking','')}${R('music','Intro music','Plays when you open the game',0,1.5,.05)}
+ <h4>Graphics</h4>${O('flip','Turn-over animation','The 3D spin when you flip the watch',[['full','3D spin'],['off','Instant (no animation)']])}${O('tex','3D texture detail','Lower is faster on older computers',[['high','High'],['low','Low']])}${C('anim','Tool and sparkle animations','Turn off for a calmer, faster bench')}${O('scale','Interface size','',[[.8,'80%'],[.9,'90%'],[1,'100%'],[1.1,'110%'],[1.25,'125%']])}
+ <h4>Controls</h4>${C('keys','Number-key tool shortcuts','Keys 1 to 0 pick up tools')}${C('wheel','Right-click tool wheel','Right-click the bench for a quick tool ring')}${C('tips','Part names on hover','')}${C('lefty','Tool tray on the right','For left-handed play on wide screens')}
+ <h4>Game controller</h4>${C('pad','Use a game controller','Xbox, PlayStation or any standard gamepad')}${R('padSpd','Cursor speed','',.4,2.5,.1)}
+ <p class="mut" style="margin:6px 0">${pads.length?`Connected: ${esc(pads[0].id.replace(/\s*\(.*$/,''))}`:'No controller found. Plug one in and press any button.'}</p>
+ <table><tr><td>Left stick or D-pad</td><td>Move the cursor</td></tr><tr><td>A / Cross</td><td>Click</td></tr><tr><td>B / Circle</td><td>Back, close, cancel</td></tr><tr><td>X / Square</td><td>Show me where</td></tr><tr><td>Y / Triangle</td><td>Turn over, or open the step's panel</td></tr><tr><td>LB / RB</td><td>Previous or next tool</td></tr><tr><td>Right stick</td><td>Scroll the page</td></tr><tr><td>Start / Options</td><td>Settings</td></tr></table>
+ <h4>Keyboard</h4><table><tr><td>1 to 0</td><td>Loupe, screwdrivers, tweezers, oiler, blower, hand levers</td></tr><tr><td>Esc</td><td>Close the tool wheel or this menu</td></tr><tr><td>Tab, Enter</td><td>Move between and press buttons and parts</td></tr></table>
+ <div class="row" style="margin-top:16px;justify-content:space-between"><button class="btn" id="setRst">Reset to defaults</button><button class="btn pri" id="setX">Done</button></div>`;
+}
+function openSet(){renderSet();$('#setM').classList.add('on');$('#setM').scrollTop=0;$('#setX').focus({preventScroll:true})}
+function closeSet(){$('#setM').classList.remove('on');$('#setH').focus()}
+$('#setH').onclick=openSet;
+$('#setM').addEventListener('click',e=>{if(e.target.id==='setM'||e.target.id==='setX')return closeSet();if(e.target.id==='setRst'){SET={...SETD};saveSet();applySet();renderSet()}});
+$('#setM').addEventListener('input',e=>{const el=e.target,k=el.dataset.k;if(!k)return;SET[k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:(k==='scale'?+el.value:el.value);if(el.type==='range')el.nextElementSibling.textContent=Math.round(el.value*100)+'%';saveSet();applySet();if(k==='fx'&&el.type==='range')SFX.play('tink')});
+$('#setM').addEventListener('change',e=>{const el=e.target,k=el.dataset.k;if(!k||el.type==='range')return;SET[k]=el.type==='checkbox'?el.checked:(k==='scale'?+el.value:el.value);saveSet();applySet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#setM').classList.contains('on')){e.preventDefault();closeSet()}});
+applySet();
+
+/* ---------- game controller ---------- */
+const GP={x:innerWidth/2,y:innerHeight/2,prev:[],last:0,idle:0};
+function gpClick(){const el=document.elementFromPoint(GP.x,GP.y);if(!el)return;const o={bubbles:true,cancelable:true,clientX:GP.x,clientY:GP.y,view:window};el.dispatchEvent(new PointerEvent('pointerdown',o));el.dispatchEvent(new MouseEvent('mousedown',o));el.dispatchEvent(new PointerEvent('pointerup',o));el.dispatchEvent(new MouseEvent('mouseup',o));el.dispatchEvent(new MouseEvent('click',o));const f=el.closest('input,select,button');if(f&&f.focus)f.focus();if(f&&f.tagName==='SELECT'){const n=f.options.length;f.selectedIndex=(f.selectedIndex+1)%n;f.dispatchEvent(new Event('change',{bubbles:true}))}}
+function gpBack(){if($('#setM').classList.contains('on'))return closeSet();if($('#ask').classList.contains('on')){const c=[...$('#askO').querySelectorAll('button')].pop();if(c)c.click();return}if(!rad.hidden)return closeRad();const x=document.querySelector('#ov.on #ovX,#ov.on .x,#ov.on [data-close]');if(x){x.click();return}document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))}
+function gpTool(d){const ids=TOOLS.map(t=>t[0]),i=ids.indexOf(S.tool),n=ids.length,j=i<0?(d>0?0:n-1):(i+d+n)%n;pickTool(ids[j],true)}
+function gpLoop(t){const pads=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[],p=pads[0],cur=$('#gpc');
+ if(p&&SET.pad){const dt=Math.min(50,t-(GP.last||t)),dz=v=>Math.abs(v)<.18?0:v*Math.abs(v),bt=i=>!!(p.buttons[i]&&p.buttons[i].pressed),hit=i=>bt(i)&&!GP.prev[i];
+  let vx=dz(p.axes[0]||0),vy=dz(p.axes[1]||0);if(bt(14))vx=-.6;if(bt(15))vx=.6;if(bt(12))vy=-.6;if(bt(13))vy=.6;
+  const sp=1.1*SET.padSpd*dt;if(vx||vy){GP.x=Math.max(0,Math.min(innerWidth-1,GP.x+vx*sp));GP.y=Math.max(0,Math.min(innerHeight-1,GP.y+vy*sp));GP.idle=0;const el=document.elementFromPoint(GP.x,GP.y);if(el)el.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,clientX:GP.x,clientY:GP.y}))}
+  const sy=dz(p.axes[3]||0);if(sy){const sc=document.elementFromPoint(GP.x,GP.y)?.closest('.setm,.side,#tray,.ov,#ov')||document.scrollingElement;sc.scrollBy(0,sy*dt*1.2)}
+  if(p.buttons.some(b=>b.pressed))GP.idle=0;else GP.idle+=dt;
+  cur.style.display=GP.idle<8000?'block':'none';cur.style.transform=`translate(${GP.x}px,${GP.y}px)`;
+  if(hit(0))gpClick();if(hit(1))gpBack();
+  if(hit(2)&&mode==='ws'){const h=$('#hintB');if(h&&!h.hidden)h.click()}
+  if(hit(3)&&mode==='ws'){const f=$('#flipB'),pn=$('#panB');if(f&&!f.hidden)f.click();else if(pn&&!pn.hidden)pn.click()}
+  if(mode==='ws'&&!$('#setM').classList.contains('on')){if(hit(4))gpTool(-1);if(hit(5))gpTool(1)}
+  if(hit(9)){$('#setM').classList.contains('on')?closeSet():openSet()}
+  GP.prev=p.buttons.map(b=>b.pressed)}else if(cur.style.display!=='none')cur.style.display='none';
+ GP.last=t;requestAnimationFrame(gpLoop)}
+addEventListener('gamepadconnected',()=>{GP.idle=0;if($('#setM').classList.contains('on'))renderSet();say&&say('Controller connected. Move the cursor with the left stick, A to click. Start opens Settings.','ok')});
+requestAnimationFrame(gpLoop);
+$('#bench').addEventListener('contextmenu',e=>{if(!SET.wheel||mode!=='ws'||ov.classList.contains('on'))return;e.preventDefault();const br=$('#bench').getBoundingClientRect();const R0=Math.min(110,br.width*.22);const x=Math.max(R0+40,Math.min(br.width-R0-40,e.clientX-br.left)),y=Math.max(R0+40,Math.min(br.height-R0-40,e.clientY-br.top));
  const list=[...new Set([...(S.recent||[]),...HK])].slice(0,10);rad.style.left=x+'px';rad.style.top=y+'px';
  rad.innerHTML=list.map((id,i)=>{const a=i/list.length*2*Math.PI-Math.PI/2;return `<button data-rt="${id}" aria-pressed="${S.tool===id}" title="${TOOL[id]}" style="left:${Math.round(Math.cos(a)*R0)}px;top:${Math.round(Math.sin(a)*R0)}px">${ICON(id)}</button>`}).join('')+`<button class="rx" aria-label="Close" style="left:0;top:0">×</button><span id="radL" style="left:0;top:${R0+36}px">Pick a tool</span>`;rad.hidden=false;rad.querySelector('button').focus({preventScroll:true})});
 rad.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rt)pickTool(b.dataset.rt,true);closeRad()});
@@ -1479,7 +1546,7 @@ function startIntro(){const el=$('#intro');el.hidden=false;const sv=$('#isv');sv
  const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2,cl=(a,b,t)=>Math.max(0,Math.min(1,(t-a)/(b-a)));
  function camAt(fx,fy,z){cam.setAttribute('transform',`translate(500 350) scale(${R2(z*100)/100}) translate(${-fx} ${-fy})`)}
  camAt(500,350,1);
- function music(){try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.0001;master.connect(ac.destination);master.gain.exponentialRampToValueAtTime(.625,ac.currentTime+1.5);
+ function music(){try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.0001;master.connect(ac.destination);master.gain.exponentialRampToValueAtTime(Math.max(.0002,.625*SET.music*SET.vol),ac.currentTime+1.5);
   const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;lp.connect(master);
   const note=(f,t,d,v,type)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(lp);o.start(t);o.stop(t+d+.05);
    const o2=ac.createOscillator(),g2=ac.createGain();o2.frequency.value=f*4.01;g2.gain.setValueAtTime(.0001,t);g2.gain.exponentialRampToValueAtTime(v*.18,t+.005);g2.gain.exponentialRampToValueAtTime(.0001,t+d*.4);o2.connect(g2);g2.connect(lp);o2.start(t);o2.stop(t+d)};
@@ -1512,6 +1579,6 @@ window.__wb={get S(){return S},get STEPS(){return STEPS},hit,openOv,next,caseSvg
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 17 Dec, 6:00 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 17 Dec, 6:25 PM</div>
 </body>
 </html>
