@@ -483,7 +483,7 @@ function leatherFx(id,x0,x1,yT0,yT1,yB0,yB1){if(isBr(id)||id==='nato')return '';
   for(let q=0;q<3;q++){const yy=k==='T'?near-34-q*9:near+34+q*9;o+=`<path d="M${x0+16},${yy} q${W/2-16},${k==='T'?-3:3} ${W-32},0" fill="none" stroke="#000" stroke-opacity="${.12-q*.03}" stroke-width="1.4"/><path d="M${x0+16},${yy+1.4} q${W/2-16},${k==='T'?-3:3} ${W-32},0" fill="none" stroke="#fff" stroke-opacity="${.06-q*.015}" stroke-width="1"/>`}});
  return o}
 function keeperSvg(id,x0,x1,yB1){if(isBr(id)||id==='nato'||!id)return '';const W=x1-x0,ky=yB1-46;return `<g><rect x="${x0-3}" y="${ky}" width="${W+6}" height="22" rx="4" fill="url(#str_${id})"/><rect x="${x0-3}" y="${ky}" width="${W+6}" height="22" rx="4" fill="url(#lgr)"/><rect x="${x0-3}" y="${ky}" width="${W+6}" height="22" rx="4" fill="url(#brLk)" opacity=".9"/><rect x="${x0-3}" y="${ky}" width="${W+6}" height="22" rx="4" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="1.5"/><rect x="${x0-3}" y="${ky+22}" width="${W+6}" height="5" fill="#000" opacity=".25"/></g>`}
-function pinSvg(xa,xb){let s='';[12,588].forEach(y=>[[186,xa+3],[xb-3,414]].forEach(([a,b])=>{s+=`<rect x="${a}" y="${y-5}" width="${b-a}" height="10" fill="#0b0c0e" opacity=".55"/><rect x="${a}" y="${y-3.2}" width="${b-a}" height="6.4" rx="3.2" fill="url(#pinG)" stroke="#3a4046" stroke-width=".6"/>`}));return `<g pointer-events="none">${s}</g>`}
+function pinSvg(xa,xb){let s='';[14,586].forEach(y=>[[186,xa+3],[xb-3,414]].forEach(([a,b])=>{s+=`<rect x="${a}" y="${y-8.75}" width="${b-a}" height="17.5" fill="#0b0c0e" opacity=".55"/><rect x="${a}" y="${y-5.6}" width="${b-a}" height="11.2" rx="5.6" fill="url(#pinG)" stroke="#3a4046" stroke-width=".6"/>`}));return `<g pointer-events="none">${s}</g>`}
 function strapSvg(id,front=true){if(!id)return '';if(isBr(id))return `<g pointer-events="none">${braceletSvg(id,198,402,-20,100,'top')}${braceletSvg(id,198,402,500,620,'bot')}</g>`+pinSvg(198,402);const f=id==='steel'?'url(#str_steel)':`url(#str_${id})`;const bd=`M198,-20 L402,-20 L402,100 L198,100Z M198,500 L402,500 L402,620 L198,620Z`;let s=`<path d="${bd}" fill="${f}"/><path d="${bd}" fill="url(#${id==='steel'?'brsh':'lgr'})" opacity="${id==='nato'?.5:1}"/><path d="${bd}" fill="url(#stE)"/>`;
  if(id==='steel'){for(let y=-20;y<100;y+=20)s+=`<line x1="198" y1="${y}" x2="402" y2="${y}" stroke="#6d757c"/>`;for(let y=500;y<620;y+=20)s+=`<line x1="198" y1="${y}" x2="402" y2="${y}" stroke="#6d757c"/>`}
  else if(id!=='nato')s+=leatherFx(id,198,402,-20,100,500,620)+stitchSvg(id,198,402,-20,100)+stitchSvg(id,198,402,500,620)+keeperSvg(id,198,402,620);return `<g pointer-events="none">${s}</g>`+pinSvg(198,402)}
@@ -1887,6 +1887,6 @@ window.__wb={get S(){return S},get STEPS(){return STEPS},hit,openOv,next,caseSvg
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 18 Dec, 5:55 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 18 Dec, 6:00 PM</div>
 </body>
 </html>
