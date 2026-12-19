@@ -198,7 +198,7 @@ body.calm .cueR,body.calm .cueUp,body.calm .cueShd,body.calm .cuePress,body.calm
 .intro .ib button{background:rgba(10,12,14,.7);border:1px solid rgba(255,255,255,.25);color:#f6ead2;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:600}
 #ifilm{position:absolute;inset:0;overflow:hidden;background:#000}
 #ifilm .sh{position:absolute;inset:-8%;opacity:0;will-change:transform,opacity;transform-origin:50% 50%}
-.o3 .fd{will-change:opacity}
+.o3 .fd{will-change:opacity}.w3d.warm{opacity:.01}.w3d.warm *{backface-visibility:visible!important}
 #ifilm .ly{position:absolute;inset:0}#ifilm .ly svg{position:absolute;inset:0;width:100%;height:100%}
 #shA0{filter:blur(9px) brightness(.62) saturate(1.1)}#shA1{-webkit-mask-image:radial-gradient(ellipse 42% 46% at 50% 52%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 42% 46% at 50% 52%,#000 55%,transparent 100%)}
 #shB0{filter:blur(10px) brightness(.8)}#shB1{-webkit-mask-image:radial-gradient(ellipse 70% 75% at 50% 50%,#000 60%,rgba(0,0,0,.35) 100%);mask-image:radial-gradient(ellipse 70% 75% at 50% 50%,#000 60%,rgba(0,0,0,.35) 100%)}#shB0{z-index:2}
@@ -557,12 +557,17 @@ function scene3D(o){const{old,nw,c,cased,ag,strap,sz}=o,M=METAL[c.metal],k=sz/60
  for(let q=0;q<prof.length-1;q++){const[r1,z1,b1]=prof[q],[r2,z2,b2]=prof[q+1],len=Math.hypot(r2-r1,z2-z1);pz+=len;if(len<.3)continue;const rc=(r1+r2)/2,zc=(z1+z2)/2,tl=Math.atan2(r1-r2,z2-z1),bm=(b1+b2)/2,mid=Math.abs(bm)<.01&&len>T*.3;N=mid?96:72;const sw=2*Math.PI*rc/N+1.2;
   for(let i=0;i<N;i++){const a=i*360/N;h+=box(sw,len+.8,`rotateZ(${a}deg) translateY(${-rc}px) translateZ(${zc}px) rotateX(${90}deg) rotateX(${-tl}rad)`,mid?band(i*2*Math.PI*rc/N,pz):flat(i*2*Math.PI*rc/N,pz),'').replace('<div ',`<div class="bd" data-a="${a}" data-b="${bm.toFixed(3)}" `)}}
  // lugs: closed solids. Each visible edge of the lug outline becomes a wall the thickness of the case
- const tl=T*.56,zl=-T*.06;
+ const tl=T*.56,zl=-T*.06,LZ0=204,lzt=u=>{const t=Math.max(0,Math.min(1,(u-LZ0)/(306-LZ0)));return zl+tl/2-tl*.55*Math.pow(t,1.5)};// lug top height by distance from the centre: level at the case, dropping toward the tip
  if(cased&&!pk){const ak=ag?PK(ag):0,lu=Math.random().toString(36).slice(2,7);let lg='';[-1,1].forEach(sy=>[-1,1].forEach(sx=>{const d=lugD(sx,sy),ci=`lc${lu}${sx+1}${sy+1}`;lg+=`<clipPath id="${ci}"><path d="${d}"/></clipPath>`;lg+=`<path d="${d}" fill="${M.g}" stroke="${M.d}" stroke-width="1.3"/><path d="${d}" fill="url(#lug${sy<0?'T':'B'})"/><path d="${lugRidge(sx,sy)}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/><path d="${lugEdge(sx,sy)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.1"/>`+(ag?`<path d="${d}" fill="#2e2210" opacity="${R2(.08+.24*ak)}"/><path d="${d}" fill="url(#tC)" opacity="${R2(ak)}"/>`+(c.metal==='steel'&&ag>=2?`<path d="${d}" fill="url(#tR)" opacity="${ag>=3?.5:.28}"/>`:''):'')+`<g clip-path="url(#${ci})"><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="18"/><path d="${d}" fill="none" stroke="#000" stroke-opacity=".42" stroke-width="6"/></g>`}));
-  const lsv=`<svg viewBox="0 0 600 600" width="${sz}" height="${sz}" style="display:block;overflow:visible">${lg}</svg>`;h+=`<div class="lgt" style="position:absolute;inset:0;transform:translateZ(${zl+tl/2}px);backface-visibility:hidden">${lsv}</div><div style="position:absolute;inset:0;transform:translateZ(${zl-tl/2}px) rotateY(180deg);backface-visibility:hidden;filter:brightness(.7)">${lsv}</div>`}
+  const lsv=`<svg viewBox="0 0 600 600" width="${sz}" height="${sz}" style="display:block;overflow:visible">${lg}</svg>`;// the top sweeps down toward the strap like a real lug, built from tilted strips that each show their slice of the same drawing
+  for(const sy of[-1,1]){const cuts=[176,LZ0];for(let u=LZ0;u<308;u+=11)cuts.push(Math.min(310,u+11));
+   for(let j=0;j<cuts.length-1;j++){const u0=cuts[j]-(j?.8:0),u1=cuts[j+1]+.8,z0=lzt(u0),z1=lzt(u1),a=Math.atan2(z0-z1,(u1-u0)*k),y0=sy<0?300-u1:300+u0,hh=u1-u0,H=hh*k/Math.cos(a);
+    h+=`<div style="position:absolute;left:0;top:${(sy<0?(300-u0)*k-H:y0*k).toFixed(2)}px;width:${sz}px;height:${H.toFixed(2)}px;transform-origin:50% ${sy<0?100:0}%;transform:translateZ(${z0.toFixed(2)}px) rotateX(${((sy<0?1:-1)*a).toFixed(4)}rad);backface-visibility:hidden"><svg viewBox="0 ${R2(y0)} 600 ${R2(hh)}" width="${sz}" height="${(hh*k/Math.cos(a)).toFixed(2)}" preserveAspectRatio="none" style="display:block">${lg}</svg></div>`}}
+  h+=`<div style="position:absolute;inset:0;transform:translateZ(${zl-tl/2}px) rotateY(180deg);backface-visibility:hidden;filter:brightness(.7)">${lsv}</div>`}
  if(cased&&!pk){const lw=(x,y)=>G(x,y)+`linear-gradient(to bottom,${dk} 0%,${base} 16%,${lt} 45%,${base} 70%,${dk} 100%)`;[-1,1].forEach(sx=>[-1,1].forEach(sy=>{const P=lugPts(sx,sy),cx=sx*132,cy=sy*250,o0=Math.random()*TS;let run=0;
   for(let e=0;e<P.length-1;e++){const[a,b]=[P[e],P[e+1]],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);let nx=-(b[1]-a[1])/len,ny=(b[0]-a[0])/len;if(nx*(mx-cx)+ny*(my-cy)<0){nx=-nx;ny=-ny}run+=len;
-   h+=box((len+1.5)*k,tl,`translate3d(${mx*k}px,${my*k}px,${zl}px) rotateZ(${ang}rad) rotateX(90deg)`,lw(o0+(run-len)*k,0),'backface-visibility:visible').replace('<div ',`<div class="lg" data-n="${nx.toFixed(3)},${ny.toFixed(3)}" `)}}))}
+   const zt=Math.max(lzt(Math.abs(a[1])),lzt(Math.abs(b[1]))),zb=zl-tl/2,wh=zt-zb;
+   h+=box((len+1.5)*k,wh,`translate3d(${mx*k}px,${my*k}px,${(zt+zb)/2}px) rotateZ(${ang}rad) rotateX(90deg)`,lw(o0+(run-len)*k,0),'backface-visibility:visible').replace('<div ',`<div class="lg" data-n="${nx.toFixed(3)},${ny.toFixed(3)}" `)}}))}
  // crown guards on a dive case: two solid shoulders either side of the crown
  if(cased&&c.dive&&!pk){const gt=T*.6,gz=-T*.02,lw=()=>G()+`linear-gradient(to bottom,${dk},${base} 20%,${lt} 50%,${base} 80%,${dk})`;let gs='';
   [-1,1].forEach(sy=>{const cub=(a,b,c2,d,n)=>{const r=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;r.push([u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c2[0]+t*t*t*d[0],u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c2[1]+t*t*t*d[1]])}return r};
@@ -611,7 +616,9 @@ function scene3D(o){const{old,nw,c,cased,ag,strap,sz}=o,M=METAL[c.metal],k=sz/60
   for(const[e,a,f]of cns){const ny=-Math.sin(a),nz=Math.cos(a);sf(e,f*lit(pk?ny:0,pk?0:ny,nz))}if(cap)sf(cap,lit(pk?0:1,pk?-1:0,0));
   lgs.forEach(([e,nx,ny])=>sf(e,lit(nx,ny,0)));
   so(fcs[0],.5*(1-Math.max(0,C)));so(fcs[1],.5*(1-Math.max(0,-C)));sh.style.transform=`scaleX(${(.45+.55*Math.abs(C)).toFixed(3)})`};
- return {st,set}}
+ // warm-up: show every face (front and back) almost invisibly for a few frames so Chrome decodes the grime textures and rasterizes both sides before the turn starts; without it the first frames of a turn, and the first look at the far side, drew bare metal and then the textures popped back in
+ const warm=cb=>{st.classList.add('warm');let n=0;const f=()=>{if(++n<5)requestAnimationFrame(f);else{st.classList.remove('warm');cb()}};requestAnimationFrame(f)};
+ return {st,set,warm}}
 // display case viewer: the owned watch, big, as the same 3D model; drag to turn it, scroll or pinch to zoom
 function viewWatch(v){if(!v)return;const c={crystal:'acrylic',mvt:'hand17',sec:'small',...v[4]},keepAGE=AGE;AGE=0;const d=new Date(),t=[d.getHours()%12,d.getMinutes(),d.getSeconds()];
  const front=caseSvg(c,{age:0})+dialSvg(c,{})+handsSvg(c,...t,{})+crystalSvg(false,0,(c).dive);
@@ -628,18 +635,20 @@ function viewWatch(v){if(!v)return;const c={crystal:'acrylic',mvt:'hand17',sec:'
  stg.onpointermove=e=>{if(!drag)return;th=drag.t-(e.clientX-drag.x)*.008;tl=Math.max(-70,Math.min(70,drag.l-(e.clientY-drag.y)*.25));vt=-(e.clientX-drag.lx)*.008;drag.lx=e.clientX};
  stg.onpointerup=stg.onpointercancel=()=>{drag=null};
  stg.onwheel=e=>{e.preventDefault();zoom=Math.max(.6,Math.min(1.8,zoom*(e.deltaY<0?1.08:1/1.08)))};
- const close=()=>{cancelAnimationFrame(raf2);removeEventListener('keydown',key);w.remove()},key=e=>{if(e.key==='Escape')close()};addEventListener('keydown',key);
+ const close=()=>{cancelAnimationFrame(raf2);raf2=-1;removeEventListener('keydown',key);w.remove()},key=e=>{if(e.key==='Escape')close()};addEventListener('keydown',key);
  w.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='x')return close();auto=a==='spin';vt=0;if(a==='front')goal=[near(0),8];if(a==='back')goal=[near(Math.PI),8];if(a==='side')goal=[near(Math.PI/2),10]};
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)auto=false;draw();raf2=requestAnimationFrame(loop)}
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)auto=false;draw();sc.warm(()=>{if(raf2!==-1)raf2=requestAnimationFrame(loop)})}
 function flipAnim(apply){const sv=$('#sv');if(flipping)return;if(SET.flip==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches){apply();return}
  flipping=true;SFX.play('place');const v0=view(),cased=v0==='front'||v0==='caseback',c=JOB(),M=METAL[c.metal],ag=cased?caseAge():0;
  const old=sv.innerHTML;let ok=true;try{apply()}catch(e){ok=false}const nw=sv.innerHTML;if(!ok){flipping=false;return}
  const host=sv.parentElement,hr=host.getBoundingClientRect(),r=sv.getBoundingClientRect(),sz=Math.min(r.width,r.height);
- const rev=v0==='caseback',sc=scene3D({old:rev?nw:old,nw:rev?old:nw,c,cased,ag,strap:S.strap,sz}),st=sc.st;st.id='w3d';st.style.cssText+=`;position:absolute;left:${r.left-hr.left+(r.width-sz)/2}px;top:${r.top-hr.top+(r.height-sz)/2}px;z-index:3`;host.appendChild(st);sv.style.visibility='hidden';
- const D=2800,t0=performance.now(),E=x=>{const e=x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;return e+.55*Math.sin(2*Math.PI*e)/(2*Math.PI)};
+ const rev=v0==='caseback',sc=scene3D({old:rev?nw:old,nw:rev?old:nw,c,cased,ag,strap:S.strap,sz}),st=sc.st;st.id='w3d';st.style.cssText+=`;position:absolute;left:${r.left-hr.left+(r.width-sz)/2}px;top:${r.top-hr.top+(r.height-sz)/2}px;z-index:3`;host.appendChild(st);
+ const D=2800;let t0=0;const E=x=>{const e=x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;return e+.55*Math.sin(2*Math.PI*e)/(2*Math.PI)};
  const step=now=>{const p=Math.min(1,(now-t0)/D),th0=Math.PI*Math.min(1,Math.max(0,E(p))),th=rev?Math.PI-th0:th0;sc.set(th,14*Math.sin(th));
   if(p<1)requestAnimationFrame(step);else{st.remove();sv.style.visibility='';flipping=false}};
- requestAnimationFrame(step)}
+ // hold a still copy of the old drawing over the bench while the 3D model warms up underneath, so nothing changes on screen until the turn begins
+ const snap=sv.cloneNode(false);snap.removeAttribute('id');snap.innerHTML=old;snap.style.cssText=`position:absolute;left:${r.left-hr.left}px;top:${r.top-hr.top}px;width:${r.width}px;height:${r.height}px;z-index:4;pointer-events:none`;host.insertBefore(snap,sv);sv.style.visibility='hidden';
+ sc.set(rev?Math.PI:0,0);sc.warm(()=>{snap.remove();t0=performance.now();requestAnimationFrame(step)})}
 
 const UPG=[
  ['sdset','Swiss screwdriver set','Hardened, freshly dressed blades. Screwdriver slips cost half the care.',120,'tool'],
@@ -1082,7 +1091,7 @@ function lugEdge(sx,sy){const L=LUG;return `M${lp([174,-200],sx,sy)}C${lp([167,-
 // sampled outline (centre-relative, svg units) for the 3D walls and clip
 function lugPts(sx,sy){const L=LUG,cub=(a,b,c,d,n)=>{const r=[];for(let i=1;i<=n;i++){const t=i/n,u=1-t;r.push([u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c[0]+t*t*t*d[0],u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c[1]+t*t*t*d[1]])}return r},quad=(a,b,c,n)=>{const r=[];for(let i=1;i<=n;i++){const t=i/n,u=1-t;r.push([u*u*a[0]+2*u*t*b[0]+t*t*c[0],u*u*a[1]+2*u*t*b[1]+t*t*c[1]])}return r};
  const ln=(a,b,n)=>{const r=[];for(let i=1;i<=n;i++){const t=i/n;r.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}return r};
- return [L.o0,...cub(L.o0,L.c1,L.c2,L.e1,16),...ln(L.e1,L.q,1),...ln(L.q,L.e2,1),...ln(L.e2,L.i0,1)].map(([x,y])=>[x*sx,-y*sy])}
+ return [L.o0,...cub(L.o0,L.c1,L.c2,L.e1,16),...ln(L.e1,L.q,1),...ln(L.q,L.e2,1),...ln(L.e2,L.i0,7)].map(([x,y])=>[x*sx,-y*sy])}
 // studio reflections on a polished case: a bright window top-left, dark horizon bands, a bevel that catches the light
 function arcP(r,a0,a1){const p=a=>{const t=a*Math.PI/180;return `${R2(300+r*Math.cos(t))},${R2(300+r*Math.sin(t))}`};return `M${p(a0)}A${r},${r} 0 ${a1-a0>180?1:0} 1 ${p(a1)}`}
 // how much the room reflects in each case finish: ceramic is mirror-glossy, DLC, forged carbon and blasted titanium are matte
@@ -1928,10 +1937,10 @@ function startIntro(){const el=$('#intro');el.hidden=false;const sv=$('#isv');sv
  $('#iGo').hidden=false;$('#iGo').focus({preventScroll:true})}
 $('#tWs').addEventListener('dblclick',()=>startIntro());
 window.claude?.hot?.snapshot?.(()=>({S,B}));
-window.__wb={shipAnim,get S(){return S},get STEPS(){return STEPS},hit,openOv,next,caseSvg,dialSvg,handsSvg,crystalSvg,strapSvg,watchSvg,PK,DRAW,setAge:a=>{AGE=a},render,JOB,VIT,vitCfg,braceletSvg,backFace};
+window.__wb={shipAnim,scene3D,get S(){return S},get STEPS(){return STEPS},hit,openOv,next,caseSvg,dialSvg,handsSvg,crystalSvg,strapSvg,watchSvg,PK,DRAW,setAge:a=>{AGE=a},render,JOB,VIT,vitCfg,braceletSvg,backFace};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 19 Dec, 4:10 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 19 Dec, 4:45 PM</div>
 </body>
 </html>
