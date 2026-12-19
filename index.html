@@ -198,6 +198,7 @@ body.calm .cueR,body.calm .cueUp,body.calm .cueShd,body.calm .cuePress,body.calm
 .intro .ib button{background:rgba(10,12,14,.7);border:1px solid rgba(255,255,255,.25);color:#f6ead2;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:600}
 #ifilm{position:absolute;inset:0;overflow:hidden;background:#000}
 #ifilm .sh{position:absolute;inset:-8%;opacity:0;will-change:transform,opacity;transform-origin:50% 50%}
+.o3 .fd{will-change:opacity}
 #ifilm .ly{position:absolute;inset:0}#ifilm .ly svg{position:absolute;inset:0;width:100%;height:100%}
 #shA0{filter:blur(9px) brightness(.62) saturate(1.1)}#shA1{-webkit-mask-image:radial-gradient(ellipse 42% 46% at 50% 52%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 42% 46% at 50% 52%,#000 55%,transparent 100%)}
 #shB0{filter:blur(10px) brightness(.8)}#shB1{-webkit-mask-image:radial-gradient(ellipse 70% 75% at 50% 50%,#000 60%,rgba(0,0,0,.35) 100%);mask-image:radial-gradient(ellipse 70% 75% at 50% 50%,#000 60%,rgba(0,0,0,.35) 100%)}#shB0{z-index:2}
@@ -600,14 +601,16 @@ function scene3D(o){const{old,nw,c,cased,ag,strap,sz}=o,M=METAL[c.metal],k=sz/60
  h+='</div>';st.innerHTML=h;
  const o3=st.querySelector('.o3'),fcs=[...st.querySelectorAll('.fd')],bds=[...st.querySelectorAll('.bd')].map(e=>[e,+e.dataset.a*Math.PI/180,+e.dataset.b]),cns=[...st.querySelectorAll('.cn')].map(e=>[e,+e.dataset.a*Math.PI/180,+e.dataset.f]),cap=st.querySelector('.cap'),lgs=[...st.querySelectorAll('.lg')].map(e=>{const[nx,ny]=e.dataset.n.split(',').map(Number);return[e,nx,ny]}),sh=st.querySelector('.sh3');
  const L=[.42,-.5,.76],LH=(()=>{const h=[L[0],L[1],L[2]+1],n=Math.hypot(...h);return h.map(v=>v/n)})();// light from upper left, toward the viewer; LH is halfway between the light and the eye, for the specular highlight
+ // only touch a style when the value moves a visible step: every write makes Chrome repaint that piece, and repainting dozens of textured pieces each frame is what flashed
+ const sf=(e,v)=>{const q=Math.round(v*25)/25;if(e._b!==q){e._b=q;e.style.filter=`brightness(${q})`}},so=(e,v)=>{const q=Math.round(v*50)/50;if(e._o!==q){e._o=q;e.style.opacity=q}};
  const set=(th,tilt)=>{const C=Math.cos(th),Sn=Math.abs(Math.sin(th)),tr=tilt*Math.PI/180;
   o3.style.transform=`translateZ(${-T/2}px) rotateX(${-tilt}deg) rotateY(${-th}rad) scale(${1-.04*Sn})`;
   // world normal of a band facet at angle a (object normal (sin a,-cos a,0)), after rotateY(th) then rotateX(-tilt)
   const lit=(nx,ny,nz)=>{const sn=Math.sin(-th),x1=nx*C+nz*sn,z1=-nx*sn+nz*C,y2=ny*Math.cos(tr)+z1*Math.sin(tr),z2=-ny*Math.sin(tr)+z1*Math.cos(tr);const d=Math.max(0,x1*L[0]+y2*L[1]+z2*L[2]),hs=Math.max(0,x1*LH[0]+y2*LH[1]+z2*LH[2]);return .46+.6*d+.38*Math.pow(hs,9)+.12*(1-Math.abs(z2))};
-  for(const[e,a,b]of bds){const cb=Math.cos(b);e.style.filter=`brightness(${lit(Math.sin(a)*cb,-Math.cos(a)*cb,Math.sin(b)).toFixed(2)})`}
-  for(const[e,a,f]of cns){const ny=-Math.sin(a),nz=Math.cos(a);e.style.filter=`brightness(${(f*lit(pk?ny:0,pk?0:ny,nz)).toFixed(2)})`}if(cap)cap.style.filter=`brightness(${lit(pk?0:1,pk?-1:0,0).toFixed(2)})`;
-  lgs.forEach(([e,nx,ny])=>e.style.filter=`brightness(${lit(nx,ny,0).toFixed(2)})`);
-  fcs[0].style.opacity=(.5*(1-Math.max(0,C))).toFixed(2);fcs[1].style.opacity=(.5*(1-Math.max(0,-C))).toFixed(2);sh.style.transform=`scaleX(${(.45+.55*Math.abs(C)).toFixed(3)})`};
+  for(const[e,a,b]of bds){const cb=Math.cos(b);sf(e,lit(Math.sin(a)*cb,-Math.cos(a)*cb,Math.sin(b)))}
+  for(const[e,a,f]of cns){const ny=-Math.sin(a),nz=Math.cos(a);sf(e,f*lit(pk?ny:0,pk?0:ny,nz))}if(cap)sf(cap,lit(pk?0:1,pk?-1:0,0));
+  lgs.forEach(([e,nx,ny])=>sf(e,lit(nx,ny,0)));
+  so(fcs[0],.5*(1-Math.max(0,C)));so(fcs[1],.5*(1-Math.max(0,-C)));sh.style.transform=`scaleX(${(.45+.55*Math.abs(C)).toFixed(3)})`};
  return {st,set}}
 // display case viewer: the owned watch, big, as the same 3D model; drag to turn it, scroll or pinch to zoom
 function viewWatch(v){if(!v)return;const c={crystal:'acrylic',mvt:'hand17',sec:'small',...v[4]},keepAGE=AGE;AGE=0;const d=new Date(),t=[d.getHours()%12,d.getMinutes(),d.getSeconds()];
@@ -1929,6 +1932,6 @@ window.__wb={shipAnim,get S(){return S},get STEPS(){return STEPS},hit,openOv,nex
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 19 Dec, 3:55 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 19 Dec, 4:10 PM</div>
 </body>
 </html>
