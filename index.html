@@ -174,6 +174,7 @@ body.calm .cueR,body.calm .cueUp,body.calm .cueShd,body.calm .cuePress,body.calm
 @media(max-width:880px){#bd{grid-template-columns:minmax(0,1fr)}}
 .stage2{border-radius:18px;background:radial-gradient(ellipse at 50% 30%,#3b4750,#151b20 75%);display:flex;align-items:center;justify-content:center;padding:10px}
 .stage2 svg{width:100%;max-width:560px;height:auto}
+@media(min-width:881px){#bd .stage2{position:sticky;top:20px;align-self:start;grid-row:1 / span 2;height:calc(100vh - 40px);min-height:420px}#bd .stage2 svg{max-height:100%;width:auto;max-width:100%}#bd #bopt{grid-column:2}#bd #coll{grid-column:2}}
 .opt h4{margin:14px 0 6px;font-size:15px}
 .opt h4:first-child{margin-top:0}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
@@ -1892,6 +1893,6 @@ window.__wb={get S(){return S},get STEPS(){return STEPS},hit,openOv,next,caseSvg
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 18 Dec, 6:15 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 18 Dec, 6:20 PM</div>
 </body>
 </html>
