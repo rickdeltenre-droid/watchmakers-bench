@@ -1929,8 +1929,8 @@ function startIntro(){const el=$('#intro');el.hidden=false;const sv=$('#isv');sv
   const pad=(fs,t,d,v=.03)=>fs.forEach(f=>{[-6,6].forEach(dt=>{const o=ac.createOscillator(),g=ac.createGain(),f2=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt;f2.type='lowpass';f2.frequency.value=700;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+d*.45);g.gain.linearRampToValueAtTime(.0001,t+d);o.connect(f2);f2.connect(g);g.connect(lp);o.start(t);o.stop(t+d+.1)})});
   const N=n=>440*2**((n-69)/12),T=ac.currentTime+.3;
   // slow, sparse: a low string pad under a few piano notes, like a film's opening titles
-  [[[45,52,57],0,5.5],[[41,48,57],5.2,5.5],[[43,50,55],10.4,6]].forEach(([ch,st,d])=>pad(ch.map(N),T+st,d,.022));
-  [[69,1.2],[72,2.6],[76,3.4],[74,5.6],[72,6.8],[69,8.2],[67,10.6],[71,11.8],[74,12.6],[72,14]].forEach(([n,t])=>note(N(n),T+t,3.2,.07));
+  [[[45,52,57],0,5.5],[[41,48,57],5.2,5.5],[[43,50,55],10.4,5.6],[[45,52,57],15.6,4.4]].forEach(([ch,st,d])=>pad(ch.map(N),T+st,d,.022));
+  [[69,1.2],[72,2.6],[76,3.4],[74,5.6],[72,6.8],[69,8.2],[67,10.6],[71,11.8],[74,12.6],[72,14],[69,15.8],[64,17.2]].forEach(([n,t])=>note(N(n),T+t,3.2,.07));
   INTRO.tick=v=>{if(!ac)return;const t=ac.currentTime,b=ac.createBuffer(1,ac.sampleRate*.025,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(ac.sampleRate*.0025));const src=ac.createBufferSource(),g=ac.createGain(),hp=ac.createBiquadFilter();hp.type='bandpass';hp.frequency.value=4200;hp.Q.value=1.4;g.gain.value=v;src.buffer=b;src.connect(hp);hp.connect(g);g.connect(master);src.start(t)};
   $('#iMute').hidden=false}catch(e){}}
  $('#iMute').onclick=()=>{if(!master)return;const on=master.gain.value>.01;master.gain.cancelScheduledValues(ac.currentTime);master.gain.setValueAtTime(on?.0001:.625,ac.currentTime);$('#iMute').textContent=on?'Music off':'Music on'};
@@ -1950,26 +1950,38 @@ function startIntro(){const el=$('#intro');el.hidden=false;const sv=$('#isv');sv
   // shot B: wide movement, rack focus from soft to sharp, 5.4 to 11
   const kB=cl(5.4,11.2,t);cam('#shB',lerp(1.34,1.06,ease(kB)),lerp(-3,1,kB),lerp(2,0,kB),lerp(7,0,ease(kB)));op('#shB',cl(5.4,6.6,t)*(1-cl(10.3,11.3,t)));op('#shB0',1-cl(6,7.6,t));
   // shot C: the finished watch, slow push in, 10.3 to 16
-  const kC=cl(10.3,16.2,t);cam('#shC',lerp(1.0,1.14,ease(kC)),lerp(0,-1.5,kC),lerp(1,-1,kC),lerp(-1.5,0,kC));op('#shC',cl(10.3,11.6,t));
+  const kC=cl(10.3,19,t);cam('#shC',lerp(1.0,1.14,ease(kC)),lerp(0,-1.5,kC),lerp(1,-1,kC),lerp(-1.5,0,kC));op('#shC',cl(10.3,11.6,t));
   if(sweep)sweep.setAttribute('x',R2(lerp(-300,760,cl(11.6,14.4,t))));
   const ds=new Date(),sec=ds.getSeconds();if(hands&&sec!==lastSec){lastSec=sec;hands.innerHTML=handsSvg(sh.c,ds.getHours()%12||12,ds.getMinutes(),sec,{})}
   $('#iTitle').style.opacity=R2(cl(1.6,3,t)*(1-cl(4.6,5.6,t)));
-  Q('#iTag').style.opacity=R2(cl(12,13.2,t)*(1-cl(15,15.8,t)));
+  Q('#iTag').style.opacity=R2(cl(12,13.2,t)*(1-cl(17.6,18.4,t)));
   op('#iLeak',.18+.22*Math.sin(t*.7)**2);Q('#iLeak').style.transform=`translateX(${R2(Math.sin(t*.3)*12)}%)`;
   motes.forEach(m=>{m.y-=m.v*.03;m.x+=Math.sin(t*.6+m.p)*.03;if(m.y<-5)m.y=105;m.m.style.transform=`translate(${R2(m.x)}vw,${R2(m.y)}vh)`;m.m.style.width=m.m.style.height=m.s+'px'});
-  op('#iBlack',Math.max(0,1-t*1.5)+cl(15.6,16.6,t));
-  if(t>16.8)return finish();raf2=requestAnimationFrame(frame)}
+  op('#iBlack',Math.max(0,1-t*1.5)+cl(18.2,19.2,t));
+  if(t>19.4)return finish();raf2=requestAnimationFrame(frame)}
  // studio ident, then the film. The punches are synthesized here: a low thump with a click on each letter, a whoosh for the bar, a bright chord to close
  function ident(go){if(reduce){go();return}const it=$('#iTitle');it.style.transition='none';it.style.opacity=0;const r=document.createElement('div');r.id='rad';r.setAttribute('aria-label','RAD Game Development presents');r.innerHTML='<div class="glow"></div><div class="w"><b>R</b><b>A</b><b>D</b></div><div class="bar"></div><div class="gd">Game Development</div><div class="pr">presents</div>';el.appendChild(r);
-  let a=null;try{a=new (window.AudioContext||window.webkitAudioContext)();const v=Math.max(.0001,SET.vol*(SET.fx??1)),T=a.currentTime+.05,o=a.createGain();o.gain.value=.9*v;o.connect(a.destination);
-   const noise=d=>{const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const n=a.createBufferSource();n.buffer=b;return n};
-   const hit=(t,f)=>{const s=a.createOscillator(),g=a.createGain();s.frequency.setValueAtTime(f,t);s.frequency.exponentialRampToValueAtTime(38,t+.28);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.9,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.42);s.connect(g);g.connect(o);s.start(t);s.stop(t+.5);
-    const n=noise(.08),hp=a.createBiquadFilter(),ng=a.createGain();hp.type='highpass';hp.frequency.value=2500;ng.gain.setValueAtTime(.35,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.07);n.connect(hp);hp.connect(ng);ng.connect(o);n.start(t)};
-   [[.16,150],[.32,135],[.48,170]].forEach(([d,f])=>hit(T+d,f));
-   {const t=T+.6,n=noise(.7),bp=a.createBiquadFilter(),g=a.createGain();bp.type='bandpass';bp.Q.value=2.5;bp.frequency.setValueAtTime(400,t);bp.frequency.exponentialRampToValueAtTime(5200,t+.5);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.32,t+.3);g.gain.exponentialRampToValueAtTime(.0001,t+.65);n.connect(bp);bp.connect(g);g.connect(o);n.start(t)}
-   [57,64,69,73,76].forEach((m,i)=>{const t=T+1.5+i*.025,s=a.createOscillator(),g=a.createGain();s.type='triangle';s.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+1.6);s.connect(g);g.connect(o);s.start(t);s.stop(t+1.7)})}catch(e){}
-  let gone=false;const end=()=>{if(gone)return;gone=true;r.remove();it.style.transition='';if(a)setTimeout(()=>{try{a.close()}catch(e){}},400);if(!done)go()};
-  setTimeout(end,3650);r.addEventListener('click',end)}
+  // hard-hitting ident music: distorted kicks on each letter, then a fast four-on-the-floor with a gritty bass riff, claps and hats, a riser, and one big final hit whose tail rings out while the piano comes in
+  let a=null,og=null;try{a=new (window.AudioContext||window.webkitAudioContext)();const v=Math.max(.0001,SET.vol*(SET.music??1)),T=a.currentTime+.05,cmp=a.createDynamicsCompressor(),o=a.createGain();og=o;cmp.threshold.value=-14;cmp.ratio.value=6;o.gain.value=.8*v;o.connect(cmp);cmp.connect(a.destination);
+   const sh=a.createWaveShaper(),cv=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;cv[i]=(1+40)*x/(1+40*Math.abs(x))}sh.curve=cv;const dg=a.createGain();dg.gain.value=.5;sh.connect(dg);dg.connect(o);
+   const rv=a.createConvolver(),rl=a.sampleRate*2.4,ir=a.createBuffer(2,rl,a.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<rl;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/rl,2.6)}rv.buffer=ir;const wet=a.createGain();wet.gain.value=.5;rv.connect(wet);wet.connect(o);
+   const noise=d=>{const b=a.createBuffer(1,Math.ceil(a.sampleRate*d),a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const n=a.createBufferSource();n.buffer=b;return n};
+   const env=(g,t,pk,at,dc)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+at+dc)};
+   const kick=(t,big)=>{const s=a.createOscillator(),g=a.createGain();s.frequency.setValueAtTime(big?190:160,t);s.frequency.exponentialRampToValueAtTime(42,t+.13);env(g,t,1,.004,big?.6:.26);s.connect(g);g.connect(sh);s.start(t);s.stop(t+.9);
+    const n=noise(.03),hp=a.createBiquadFilter(),ng=a.createGain();hp.type='highpass';hp.frequency.value=3000;env(ng,t,.4,.001,.03);n.connect(hp);hp.connect(ng);ng.connect(o);n.start(t)};
+   const clap=t=>{const n=noise(.25),bp=a.createBiquadFilter(),g=a.createGain();bp.type='bandpass';bp.frequency.value=1700;bp.Q.value=.9;env(g,t,.55,.003,.16);n.connect(bp);bp.connect(g);g.connect(o);g.connect(rv);n.start(t)};
+   const hat=(t,l)=>{const n=noise(.06),hp=a.createBiquadFilter(),g=a.createGain();hp.type='highpass';hp.frequency.value=8000;env(g,t,l,.001,.04);n.connect(hp);hp.connect(g);g.connect(o);n.start(t)};
+   const blp=a.createBiquadFilter();blp.type='lowpass';blp.Q.value=7;blp.frequency.setValueAtTime(500,T+.8);blp.frequency.exponentialRampToValueAtTime(3200,T+2.9);const bg=a.createGain();bg.gain.value=.28;blp.connect(bg);bg.connect(sh);
+   const bass=(t,m,d)=>{[0,7].forEach(dt=>{const s=a.createOscillator(),g=a.createGain();s.type='sawtooth';s.frequency.value=440*2**((m-69)/12);s.detune.value=dt;env(g,t,.5,.006,d);s.connect(g);g.connect(blp);s.start(t);s.stop(t+d+.05)})};
+   [.16,.32,.48].forEach(d=>kick(T+d,true));
+   const b=1/3,s0=T+.82,riff=[33,33,45,33,36,33,31,33,33,33,45,33,40,38,36,31];
+   for(let i=0;i<7;i++){const t=s0+i*b;kick(t);if(i%2)clap(t);for(let q=0;q<4;q++)hat(t+q*b/4,q%2?.12:.22)}
+   for(let i=0;i<13;i++)bass(s0+i*b/2,riff[i%riff.length],.14);
+   {const t=T+2.2,n=noise(1),bp=a.createBiquadFilter(),g=a.createGain();bp.type='bandpass';bp.Q.value=3;bp.frequency.setValueAtTime(500,t);bp.frequency.exponentialRampToValueAtTime(7000,t+.8);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.78);g.gain.exponentialRampToValueAtTime(.0001,t+.84);n.connect(bp);bp.connect(g);g.connect(o);n.start(t)}
+   {const t=s0+7*b;kick(t,true);const n=noise(2.6),hp=a.createBiquadFilter(),g=a.createGain();hp.type='highpass';hp.frequency.value=4500;env(g,t,.32,.004,2.4);n.connect(hp);hp.connect(g);g.connect(o);g.connect(rv);n.start(t);
+    [45,52,57,60,64].forEach(m=>{const o2=a.createOscillator(),g2=a.createGain();o2.type='sawtooth';o2.frequency.value=440*2**((m-69)/12);env(g2,t,.06,.01,2.2);const f=a.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(3500,t);f.frequency.exponentialRampToValueAtTime(300,t+2.2);o2.connect(f);f.connect(g2);g2.connect(o);g2.connect(rv);o2.start(t);o2.stop(t+2.4)})}}catch(e){}
+  let gone=false,early=false;const end=()=>{if(gone)return;gone=true;r.remove();it.style.transition='';if(a){if(early&&og)try{og.gain.setTargetAtTime(.0001,a.currentTime,.08)}catch(e){}setTimeout(()=>{try{a.close()}catch(e){}},3200)}if(!done)go()};
+  setTimeout(end,3650);r.addEventListener('click',()=>{early=true;end()})}
  $('#iGo').onclick=()=>{$('#iGo').hidden=true;ident(()=>{build();music();raf2=requestAnimationFrame(frame)})};
  $('#iGo').hidden=false;$('#iGo').focus({preventScroll:true})}
 $('#tWs').addEventListener('dblclick',()=>startIntro());
@@ -1978,6 +1990,6 @@ window.__wb={shipAnim,scene3D,get S(){return S},get STEPS(){return STEPS},hit,op
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 19 Dec, 5:20 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 19 Dec, 5:25 PM</div>
 </body>
 </html>
