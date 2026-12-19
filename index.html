@@ -1330,15 +1330,15 @@ function makeSteps(J){const ST=J.stop,SB=!ST&&(J.dive||(J.xc&&(J.xc.chr||J.xc.gm
  W(TW,'ratchet','rm','Lift off the ratchet wheel','Lift it off the barrel arbor square.','Check the teeth for wear from the click.'),
  W('sd12','bb1 bb2 bb3','rm','Unscrew the barrel bridge','Remove all three barrel bridge screws.','The click comes away with this bridge.'),
  W(TW,'bb','rm','Lift off the barrel bridge','Lift it evenly.','Lift evenly so the barrel arbor is not pulled sideways.',{after:()=>rm('click')}),
- W(TW,'barrel','rm','Lift out the barrel','Lift out the mainspring barrel.','It stays closed for now. You open it in the cleaning stage.'),
+ W(TW,'barrel','rm','Lift out the barrel','Lift out the mainspring barrel. It overlaps the train wheels, so it comes out before them.','It stays closed for now. You open it in the cleaning stage.'),
  W('sd12','tb1 tb2','rm','Unscrew the train bridge','Remove both train bridge screws.','Same size as the barrel bridge screws on this calibre, but keep them apart anyway.'),
  W(TW,'tb','rm','Lift off the train bridge','Lift it straight up.','If it sticks, a pivot is caught. Never force it.'),
  W(TW,'escape fourth third center','rm','Remove the train wheels','Lift them out from the top down: escape, fourth, third, then the centre wheel.','Each wheel overlaps the one before it. Lift the top one first and check every pivot under the loupe as it comes out. A bent pivot shows up now or never.',{ord:1}),
  P('spring','Service the mainspring','Open the barrel and decide what to do with the mainspring.','Old blued-steel springs lose their strength and take a permanent "set". A tired spring means low amplitude no matter how well you clean.',{st:4}),
  W('pw','pC p3 p4 pE pF pB','none','Peg out the jewel holes','Twist sharpened pegwood in every jewel hole until it comes out clean: centre, third, fourth, escape, pallet fork and balance. Tap each glowing ring.','Dried oil hardens like varnish inside jewel holes. Cleaning machines do not always shift it; pegwood does.'),
  P('clean','Run the cleaning machine','Load the baskets, then run the jars in the right order.','Wrong order or the wrong parts in the basket can ruin a job in two minutes.'),
- W(TW,'barrel','add','Fit the barrel','Place the barrel back on the mainplate.','Its arbor drops into the plate jewel. Check it spins freely.',{st:5}),
- W(TW,'center third fourth escape','add','Fit the train wheels','Place them from the bottom up: centre, third, fourth, then escape.','Each wheel overlaps the one before it, so the lowest goes in first. Each lower pivot must sit in its jewel before the bridge goes on.',{ord:1}),
+ W(TW,'center third fourth escape','add','Fit the train wheels','Place them from the bottom up: centre, third, fourth, then escape.','Each wheel overlaps the one before it, so the lowest goes in first. Each lower pivot must sit in its jewel before the bridge goes on.',{ord:1,st:5}),
+ W(TW,'barrel','add','Fit the barrel','Place the barrel back on the mainplate, over the train wheels.','Its teeth overlap the centre wheel pinion, so it goes in after the train. Its arbor drops into the plate jewel. Check it spins freely.'),
  W(TW,'tb','add','Fit the train bridge','Lower the bridge, then coax each pivot into its jewel with the tweezers tip.','Never screw a bridge down to force pivots in. That is how they break.'),
  W('sd12','tb1 tb2','add','Screw down the train bridge','Fit both screws, snug, not tight.','Snug a little at a time, checking the train still spins as you go.'),
  W('bl','tb','none','Check the train runs free','Give the train a puff with the blower.','The wheels should spin up and coast to a stop. A sudden stop means a pivot is out of its jewel.',{ok:'The train spins up and coasts down smoothly.'}),
@@ -1900,6 +1900,6 @@ window.__wb={get S(){return S},get STEPS(){return STEPS},hit,openOv,next,caseSvg
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 19 Dec, 3:40 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 19 Dec, 3:45 PM</div>
 </body>
 </html>
