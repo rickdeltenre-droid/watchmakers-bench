@@ -99,6 +99,8 @@ main{max-width:1320px;margin:0 auto;padding:16px max(16px,2vw) 40px}
 .hold b{color:var(--ink)}
 #log{margin:0;padding-left:30px;font-size:14px;color:var(--mu);max-height:180px;overflow:auto}
 #log li{margin-bottom:4px}
+.benchB{position:absolute;bottom:14px;right:18px;z-index:6;display:none;align-items:center;gap:6px;background:var(--ac);color:#fff;border:0;border-radius:999px;padding:8px 16px;min-height:40px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.45)}#ov.on~.benchB{display:flex}.benchB:hover{filter:brightness(1.1)}
+body.inBd .benchB.bdB{display:flex;position:fixed;bottom:18px;right:18px}
 #ov{position:absolute;inset:0;background:rgba(9,11,13,.95);z-index:4;overflow:auto;padding:clamp(14px,3vw,28px);display:none}
 #ov.on{display:block}
 #ov h3{margin:0 0 6px;font-size:24px;line-height:1.1}
@@ -371,7 +373,7 @@ body.up-lamp .bench{box-shadow:inset 0 0 80px rgba(0,0,0,.35),inset 0 0 0 9999px
     <div id="radial" hidden></div>
     <svg id="sv" viewBox="0 0 600 600" role="img" aria-label="Watch on the bench"></svg>
     <div id="tip"></div>
-    <div id="ov"></div>
+    <div id="ov"></div><button class="benchB" id="benchB" type="button" aria-label="Back to the bench">← Back to the bench</button>
   </div>
   <div class="card ptray"><div class="row" style="justify-content:space-between"><b>Parts tray</b><span class="mut" id="ptN">Empty. Removed parts land here, sorted by job stage.</span></div><div class="wells" id="wells"></div></div>
   </div>
@@ -1715,6 +1717,8 @@ rad.addEventListener('pointerover',e=>{const b=e.target.closest('[data-rt]');if(
 document.addEventListener('pointerdown',e=>{if(!rad.hidden&&!rad.contains(e.target))closeRad()});
 $('#hintB').onclick=()=>{if(S.hint)return;const L=JJ().lvl,c=hintCost();S.hint=true;if(c){S.care=Math.max(0,S.care-c);note(`Asked the mentor where to look (−${c} care).`)}const st=STEPS[S.i];say(L<=2?`Look for the highlighted part. You'll want: ${st.t.map(t=>TOOL[t]).join(' or ')}.`:'Look for the highlighted part. Choosing the tool is up to you at this level.','warn');render()};
 function hintCost(){const L=JJ().lvl;return L<=2||own('lamp')?0:L}
+// a permanent way home: closes whatever panel is open, or leaves the Watch builder
+document.addEventListener('click',e=>{if(!e.target.closest('.benchB'))return;if(ov.classList.contains('on'))closeOv();if(mode!=='ws')setMode('ws');render()});
 $('#flipB').onclick=()=>{if(flipping)return;const st=STEPS[S.i];flipAnim(()=>{S.side=st.to;S.peek=false;say('Turned over.','ok');next()})};
 $('#flipH').onclick=()=>{setMode('ws');if(ov.classList.contains('on')&&!S.started)return;const st=STEPS[S.i];if(st.type==='flip'){$('#flipB').click();return}if(flipping)return;flipAnim(()=>{S.peek=!S.peek;say(S.peek?'Just having a look at the other side. Tap Flip watch again to turn it back and keep working.':'Turned back. Carry on.',S.peek?'warn':'ok');render()})};
 {let wl=0;const wheel=e=>{if(mode!=='ws'||ov.classList.contains('on'))return;e.preventDefault();const now=performance.now();if(now-wl<110)return;wl=now;const ids=TOOLS.map(t=>t[0]);let k=ids.indexOf(S.tool);const d=(e.deltaY||e.deltaX)>0?1:-1;k=k<0?(d>0?0:ids.length-1):(k+d+ids.length)%ids.length;pickTool(ids[k],true)};
@@ -1772,7 +1776,7 @@ function openOv(k){ov.classList.add('on');cancelAnimationFrame(raf);
    if(sel.ha){penal(6,'The hands went in. Old lume crumbles in the solution: you clean them separately by hand next time.')}
    if(!sel.di&&!sel.ha)say('Basket loaded. Dial and hands stay out: they get cleaned by hand.','ok');
    $('#cLoad').disabled=true;$('#cRun').hidden=false;render()};
-  function handPart(){const c=JOB(),a=JJ().age,SP=[[-120,-60],[90,-110],[150,40],[-40,120],[30,-10],[-150,70],[60,160],[-70,-150]];let left=S.dialClean||S.dialRuined?[]:SP.map((p,i)=>i);
+  function handPart(){if(!$('#cMain'))return;const c=JOB(),a=JJ().age,SP=[[-120,-60],[90,-110],[150,40],[-40,120],[30,-10],[-150,70],[60,160],[-70,-150]];let left=S.dialClean||S.dialRuined?[]:SP.map((p,i)=>i);
    const hp=(deg,d)=>[R2(d*Math.sin(deg*Math.PI/180)),R2(-d*Math.cos(deg*Math.PI/180))];const HP=c.stop?[[0,0],hp(0,150),[0,-88]]:[[0,0],hp(305,80),hp(60,135)];let hl=S.handsClean?[]:HP.map((p,i)=>i);
    const spot=(i,[x,y],r)=>`<g class="dabsp" data-sp="${i}" tabindex="0" role="button" aria-label="Dirty spot"><circle cx="${300+x}" cy="${300+y}" r="${r-4}" fill="#5a3a12" opacity=".45"/><circle class="ring" cx="${300+x}" cy="${300+y}" r="${r}" style="stroke:#7fe0ff;stroke-width:3"/><circle cx="${300+x}" cy="${300+y}" r="${r+4}" fill="transparent"/></g>`;
    const box=$('#cMain');const draw=()=>{const ph=left.length?'dial':hl.length?'hands':'done';
@@ -1932,7 +1936,7 @@ $('#cgrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 function tickB(){if(mode==='bd'){const g=document.getElementById('bsec');if(g){const d=new Date(),bps=BPH[B.mvt]/3600,s=d.getSeconds()+Math.floor(d.getMilliseconds()/1000*bps)/bps;g.setAttribute('transform',`rotate(${R2(s*6)})`)}}requestAnimationFrame(tickB)}
 
 /* ---------- modes ---------- */
-function setMode(m){mode=m;$('#ws').style.display=m==='ws'?'grid':'none';$('#bd').style.display=m==='bd'?'grid':'none';$('#tWs').setAttribute('aria-current',m==='ws'?'page':'false');$('#tBd').setAttribute('aria-current',m==='bd'?'page':'false');if(m==='bd')renderB();const h=m==='bd'?'#builder':'#workshop';if(location.hash!==h)history.replaceState(null,'',h)}
+function setMode(m){mode=m;document.body.classList.toggle('inBd',m==='bd');$('#ws').style.display=m==='ws'?'grid':'none';$('#bd').style.display=m==='bd'?'grid':'none';$('#tWs').setAttribute('aria-current',m==='ws'?'page':'false');$('#tBd').setAttribute('aria-current',m==='bd'?'page':'false');if(m==='bd')renderB();const h=m==='bd'?'#builder':'#workshop';if(location.hash!==h)history.replaceState(null,'',h)}
 $('#tWs').onclick=()=>setMode('ws');$('#tBd').onclick=()=>{setMode('bd');renderB()};
 addEventListener('hashchange',()=>setMode(location.hash==='#builder'?'bd':'ws'));
 
@@ -2038,6 +2042,7 @@ window.__wb={shipAnim,scene3D,SFX,get S(){return S},get STEPS(){return STEPS},hi
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 20 Dec, 4:40 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 20 Dec, 4:50 PM</div>
+<button class="benchB bdB" id="benchB2" type="button" aria-label="Back to the bench">← Back to the bench</button>
 </body>
 </html>
