@@ -1643,7 +1643,9 @@ sv.addEventListener('pointerleave',()=>tip.style.display='none');
 const HK=['lp','sd08','sd10','sd12','sd14','tw2','tw5','oi','bl','hl'];const KEYN=k=>k===9?'0':String(k+1);
 $('#tray').innerHTML=TOOLS.map(([id,n,ic])=>`<button class="tool" data-t="${id}" aria-pressed="false" title="${n}${HK.includes(id)?' (key '+KEYN(HK.indexOf(id))+')':''}">${HK.includes(id)?`<span class="kb">${KEYN(HK.indexOf(id))}</span>`:''}<svg viewBox="0 0 64 64">${ic}</svg>${n}</button>`).join('');
 const ICON=id=>`<svg viewBox="0 0 64 64">${(TOOLS.find(t=>t[0]===id)||[])[2]||''}</svg>`;
-function pickTool(id,force){S.tool=!force&&S.tool===id?null:id;if(S.tool){S.recent=[S.tool,...(S.recent||[]).filter(x=>x!==S.tool)].slice(0,4)}say(S.tool?`Picked up: ${TOOL[S.tool]}. Now tap a part.`:'Tool put down.');render();const b=S.tool&&document.querySelector(`.tool[data-t="${S.tool}"]`),tr=$('#tray');if(b)tr.scrollTo({left:b.offsetLeft-tr.clientWidth/2+b.offsetWidth/2,top:b.offsetTop-tr.clientHeight/2+b.offsetHeight/2,behavior:'smooth'})}
+function pickTool(id,force){S.tool=!force&&S.tool===id?null:id;if(S.tool){S.recent=[S.tool,...(S.recent||[]).filter(x=>x!==S.tool)].slice(0,4)}say(S.tool?`Picked up: ${TOOL[S.tool]}. Now tap a part.`:'Tool put down.');render();const b=S.tool&&document.querySelector(`.tool[data-t="${S.tool}"]`),tr=$('#tray');if(b)tr.scrollTo({left:b.offsetLeft-tr.clientWidth/2+b.offsetWidth/2,top:b.offsetTop-tr.clientHeight/2+b.offsetHeight/2,behavior:'smooth'})
+ // the timegrapher goes straight to work when this step calls for it: no need to also tap the watch
+ if(S.tool==='tg'){const st=STEPS[S.i];if(st&&st.type==='work'&&st.t.includes('tg')){const k=st.k.find(x=>!S.done.includes(x))||st.k[0];setTimeout(()=>{if(S.tool==='tg'&&STEPS[S.i]===st)hit(k)},120)}}}
 $('#tray').addEventListener('click',e=>{const b=e.target.closest('.tool');if(b)pickTool(b.dataset.t)});
 $('#recent').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)pickTool(b.dataset.r,true)});
 document.addEventListener('keydown',e=>{if(!SET.keys||$('#setM').classList.contains('on')||mode!=='ws'||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test(document.activeElement.tagName)||$('#ask').classList.contains('on'))return;if(e.key==='Escape'){closeRad();return}const k=e.key==='0'?9:/^[1-9]$/.test(e.key)?+e.key-1:-1;if(k<0)return;e.preventDefault();pickTool(HK[k],true)});
@@ -2026,6 +2028,6 @@ window.__wb={shipAnim,scene3D,get S(){return S},get STEPS(){return STEPS},hit,op
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 19 Dec, 5:45 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 19 Dec, 5:50 PM</div>
 </body>
 </html>
