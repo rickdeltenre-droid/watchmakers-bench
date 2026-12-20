@@ -122,6 +122,8 @@ body.inBd .benchB.bdB{display:flex;position:fixed;bottom:18px;right:18px}
 .jar{border:1px solid var(--ln);background:var(--pn2);border-radius:14px;padding:10px 6px;text-align:center;font-size:14px;min-height:130px}
 .jar svg{width:60px;height:70px;display:block;margin:0 auto 6px}
 .jar.dn{border-color:var(--ok)}
+.uvL .uvH *{fill:inherit!important;stroke:none!important}.uvL .uvH g[opacity]{display:none}
+
 .sprA{margin-top:12px;cursor:pointer}.sprA svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
 
 .usc{display:block;width:100%;max-width:560px;margin:8px auto 10px;border-radius:14px}
@@ -1310,6 +1312,7 @@ const TOOLS=[
  ['ro','Rodico','<path d="M14,36 q4,-18 18,-16 q16,0 18,14 q2,14 -16,16 q-18,2 -20,-14Z" fill="#41b9b1"/><path d="M22,32 q8,-6 16,-2" stroke="#7fe0d8" fill="none" stroke-width="2"/>'],
  ['cps','Cannon pinion pusher','<rect x="25" y="4" width="14" height="30" rx="6" fill="#2a2f35"/><rect x="27" y="10" width="10" height="3" fill="#4a525a"/><rect x="27" y="16" width="10" height="3" fill="#4a525a"/><rect x="29" y="34" width="6" height="16" fill="#cfd5da"/><rect x="27" y="50" width="10" height="7" rx="1.5" fill="#9aa3ab" stroke="#5d656c"/><circle cx="32" cy="57" r="1.8" fill="#2a2f35"/>'],
  ['lu','Lume brush and paint','<rect x="29" y="6" width="6" height="40" rx="3" fill="#6b4a2a"/><rect x="29" y="40" width="6" height="6" fill="#c9cfd4"/><path d="M29,46 L35,46 L32,58Z" fill="#e9e4c8"/><rect x="40" y="36" width="16" height="20" rx="3" fill="#d8f0c8" stroke="#6d8a5a"/><rect x="40" y="32" width="16" height="6" rx="2" fill="#3a4046"/>'],
+ ['uv','UV torch','<rect x="12" y="22" width="30" height="16" rx="4" fill="#2b2d33"/><rect x="40" y="18" width="12" height="24" rx="3" fill="#3b3e46"/><rect x="51" y="21" width="5" height="18" rx="1.5" fill="#b78cff"/><path d="M56,24l6,-6M56,30h7M56,36l6,6" stroke="#c9a8ff" stroke-width="2" stroke-linecap="round"/><rect x="18" y="27" width="8" height="6" rx="2" fill="#5a5e68"/>'],
  ['hs','Hand setting tool','<rect x="26" y="4" width="12" height="38" rx="5" fill="#1f2226"/><rect x="28" y="42" width="8" height="10" fill="#cfd5da"/><rect x="29" y="52" width="6" height="8" rx="2" fill="#e8405a"/>'],
  ['pr','Case and crystal press','<path d="M10,56h44M16,56V20h32v36" fill="none" stroke="#4a5058" stroke-width="6"/><rect x="28" y="20" width="8" height="18" fill="#cfd5da"/><rect x="24" y="38" width="16" height="6" rx="2" fill="#e2e5e8"/><rect x="40" y="8" width="20" height="5" rx="2" fill="#4a5058"/>'],
  ['po','Acrylic polish and cloth','<rect x="10" y="30" width="26" height="26" rx="3" fill="#f3f1ec"/><rect x="34" y="12" width="14" height="40" rx="4" fill="#e6e6e6" stroke="#999"/><rect x="36" y="8" width="10" height="6" fill="#d23"/>'],
@@ -1465,6 +1468,7 @@ function makeSteps(J){const ST=J.stop,SB=!ST&&(J.dive||(J.xc&&(J.xc.chr||J.xc.gm
  W('sd08','df1 df2','none','Lock the dial feet','A quarter turn on each dial foot screw.','Just enough to hold the dial firmly.'),
  ...(J.dive||J.lume||['sword','arrow','plong'].includes(J.hands)||J.mk==='dot'?[W('lu','hands','none','Refresh the lume','Pick up the lume brush and tap the hands in the parts tray. Lay fresh luminous paint into each hand, then touch up the dial plots, and let it cure under the lamp.','Old lume goes dull and crumbles. A thin, even fill glows longer and won’t flake. Match the colour to the dial plots so hands and dial age together.',{after:()=>{S.relume=true},ok:'Fresh lume laid in and cured. It glows bright under the UV torch.'})]:[]),
  W('hs','hands','add','Fit the hands','Press the hour hand at 12, then the minute hand exactly over it, then the seconds hand.','Turn the hands through 12 hours and check they never touch each other or the dial.',{after:()=>{S.time=[12,0,0]},ok:'Hands set at 12 and checked through a full turn.'}),
+ ...(J.dive||J.lume||['sword','arrow','plong'].includes(J.hands)||J.mk==='dot'?[W('uv','hands','none','Check the lume under UV','Pick up the UV torch and shine it over the dial and hands.','UV charges luminous paint in seconds. Look for gaps, thin spots and a colour mismatch between the hands and the dial plots before the movement goes back in the case.',{after:()=>uvGlow(),ok:'Under the UV torch the hands and plots light up evenly. The lume is good.'})]:[]),
  W('tg','dial','none','Regulate on the timegrapher','Put the movement on the timegrapher.','Now adjust the regulator for rate and the stud carrier for beat error, and check several positions.',{st:7,after:()=>{openOv('reg');return false}}),
  F('back','Turn the movement over','Train side up, ready to case.',{st:8}),
  W('mh','mov','none','Case the movement','Lower the movement back into the case.','Line the stem hole up with the case tube.',{after:()=>{S.cased=true}}),
@@ -1517,6 +1521,12 @@ function eside(){if(!S.peek)return S.side;if(S.cased)return S.side==='front'?'ba
 function view(){const sd=eside();if(sd==='front')return 'front';if(sd==='back')return S.cased?(has('caseback')?'caseback':'open'):'train';return 'dialside'}
 let FX=null,fxT=0;
 // once the crown has been unscrewed or pulled out it stays out until the stem is released and comes out
+// UV check: the room goes dark and the lume on the hands and the dial plots glows green, then fades as the torch moves away
+function uvGlow(){const sv=$('#sv');if(!sv)return;const c=JOB(),d=new Date(),fresh=S.relume!==false;const col=fresh?'#a8ffc4':'#6fae84',op=fresh?1:.55;
+ const plots=[...Array(12)].map((_,i)=>{const a=i*Math.PI/6,r=c.dive?(i%3?168:178):206,x=300+r*Math.sin(a),y=300-r*Math.cos(a);return i%3?`<circle cx="${R2(x)}" cy="${R2(y)}" r="${c.dive?8:5}"/>`:`<rect x="${R2(x-(c.dive?7:4))}" y="${R2(y-(c.dive?12:9))}" width="${c.dive?14:8}" height="${c.dive?24:18}" rx="3" transform="rotate(${i*30} ${R2(x)} ${R2(y)})"/>`}).join('');
+ const host=sv.parentElement,hr=host.getBoundingClientRect(),r=sv.getBoundingClientRect(),z=Math.min(r.width,r.height);const g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.setAttribute('class','uvL');g.setAttribute('viewBox','0 0 600 600');g.style.cssText=`position:absolute;left:${r.left-hr.left+(r.width-z)/2}px;top:${r.top-hr.top+(r.height-z)/2}px;width:${z}px;height:${z}px;z-index:3;pointer-events:none;overflow:visible`;
+ g.innerHTML=`<defs><filter id="uvF" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><radialGradient id="uvP" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#9b5cff" stop-opacity=".28"/><stop offset="1" stop-color="#9b5cff" stop-opacity="0"/></radialGradient></defs><circle cx="300" cy="300" r="330" fill="#05030c" opacity=".86"/><circle cx="300" cy="300" r="330" fill="url(#uvP)"/><g class="uvH" filter="url(#uvF)" fill="${col}" opacity="${op}">${plots}${handsSvg(c,d.getHours()%12,d.getMinutes(),d.getSeconds(),{})}</g>`;
+ host.appendChild(g);g.animate([{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.75},{opacity:0}],{duration:3200,easing:'ease-in-out'}).onfinish=()=>g.remove()}
 function stemOff(id,csl){if(id!=='stem'||!STEPS)return 0;const ri=STEPS.findIndex(x=>x.title==='Release the stem');if(ri<0||S.i>ri)return 0;let dx=0;STEPS.forEach((x,n)=>{const c=CUE[x.title];if(n<S.i&&n<ri&&c&&c.slide&&c.slide[0]==='stem'&&!(csl&&c.slide===csl))dx+=c.slide[1]});return dx}
 // little motions for the in-between jobs: [part that turns, degrees, seconds, ticks, overlay]
 const CUE={'Unscrew the crown':{slide:['stem',-9,0,1.3],ticks:4},'Pull the crown out':{slide:['stem',-16,0,.5],ticks:1},'Loosen the dial foot screws':{rot:['*',-110,.9],ticks:2},'Lock the dial feet':{rot:['*',110,.9],ticks:2},'Release the stem':{rot:['sls',-160,1.1],ticks:3},'Tighten the setting lever screw':{rot:['sls',160,1.1],ticks:3},'Remove the case clamps':{},'Fit the case clamps':{},'Let down the mainspring':{rot:['ratchet',-150,1.7],ticks:12,peg:1},
@@ -2066,7 +2076,7 @@ window.__wb={shipAnim,scene3D,SFX,get S(){return S},get STEPS(){return STEPS},hi
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 20 Dec, 5:10 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 20 Dec, 5:20 PM</div>
 <button class="benchB bdB" id="benchB2" type="button" aria-label="Back to the bench">← Back to the bench</button>
 </body>
 </html>
