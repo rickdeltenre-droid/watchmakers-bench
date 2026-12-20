@@ -861,7 +861,7 @@ const SFX=(()=>{let ac=null,out=null,fxG=null,ambG=null,bus=null,amb=null,on=loc
   press(){const t=ac.currentTime;noise(t,.06,900,2,.12);tone(t+.01,.12,180,.08,'sine',90);noise(t+.09,.03,3000,6,.06)},
   slip(){const t=ac.currentTime;noise(t,.12,2400,2,.08);tone(t,.1,900,.02,'sawtooth',500)},
   // demagnetizer: Rick's own recorded clip, decoded once and played through the effects volume; the synthesized version below stands in until it is ready
-  bionic(){const go=()=>{const src=ac.createBufferSource();src.buffer=BIONIC.buf;const g=ac.createGain();g.gain.value=.9;src.connect(g);g.connect(bus);src.start()};if(BIONIC.buf)return go();fx.bionicSynth();if(!BIONIC.p)BIONIC.p=fetch(BIONIC_MP3).then(r=>r.arrayBuffer()).then(a=>ac.decodeAudioData(a)).then(b=>{BIONIC.buf=b}).catch(()=>{})},
+  bionic(){const go=()=>{const src=ac.createBufferSource();src.buffer=BIONIC.buf;const g=ac.createGain();g.gain.value=.63;src.connect(g);g.connect(bus);src.start()};if(BIONIC.buf)return go();fx.bionicSynth();if(!BIONIC.p)BIONIC.p=fetch(BIONIC_MP3).then(r=>r.arrayBuffer()).then(a=>ac.decodeAudioData(a)).then(b=>{BIONIC.buf=b}).catch(()=>{})},
   // demagnetizer: an analog-synth power-up. Two pure tones (about 1 kHz, then about 2.35 kHz) chattering on and off 8 times a second, ending on a low falling hum
   bionicSynth(){const t=ac.currentTime,D=2.2,end=t+D;const env=ac.createGain();env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(.18,t+.05);env.gain.setValueAtTime(.18,t+1.55);env.gain.exponentialRampToValueAtTime(.0001,end);env.connect(bus);
    const vca=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain(),sm=ac.createBiquadFilter();lfo.type='square';lfo.frequency.value=8;sm.type='lowpass';sm.frequency.value=90;lg.gain.value=.5;vca.gain.value=.5;lfo.connect(sm);sm.connect(lg);lg.connect(vca.gain);vca.connect(env);
@@ -2038,6 +2038,6 @@ window.__wb={shipAnim,scene3D,SFX,get S(){return S},get STEPS(){return STEPS},hi
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 19 Dec, 6:10 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 19 Dec, 6:15 PM</div>
 </body>
 </html>
