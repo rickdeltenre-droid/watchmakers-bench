@@ -859,11 +859,15 @@ const SFX=(()=>{let ac=null,out=null,fxG=null,ambG=null,bus=null,amb=null,on=loc
   pop(){const t=ac.currentTime;noise(t,.05,1800,3,.18);tone(t,.07,700,.04,'triangle',300)},
   press(){const t=ac.currentTime;noise(t,.06,900,2,.12);tone(t+.01,.12,180,.08,'sine',90);noise(t+.09,.03,3000,6,.06)},
   slip(){const t=ac.currentTime;noise(t,.12,2400,2,.08);tone(t,.1,900,.02,'sawtooth',500)},
-  // demagnetizer: a fast metallic chatter that swells and fades, like a sci-fi power-up
-  bionic(){const t=ac.currentTime;const n=16;for(let i=0;i<n;i++){const k=t+i*.062,e=Math.sin(Math.PI*(i+.5)/n),g=.05*e+.006,f=1180+90*Math.sin(i*1.7);
-   [f,f*1.5,f*2.03].forEach((fr,j)=>{const o=ac.createOscillator(),bf=ac.createBiquadFilter(),v=ac.createGain();o.type=j?'square':'sawtooth';o.frequency.setValueAtTime(fr,k);o.frequency.exponentialRampToValueAtTime(fr*.93,k+.05);bf.type='bandpass';bf.frequency.value=fr*1.2;bf.Q.value=6;v.gain.setValueAtTime(0,k);v.gain.linearRampToValueAtTime(g/(j+1),k+.004);v.gain.exponentialRampToValueAtTime(.0001,k+.055);o.connect(bf);bf.connect(v);v.connect(bus);o.start(k);o.stop(k+.07)});
-   noise(k,.03,5200,4,.02*e)}
-   tone(t,n*.062+.2,90,.04,'sine',140)},
+  // demagnetizer: an analog-synth style power-up. One bright resonant tone, gated on and off very fast by a square-wave LFO so it chatters, with its pitch and filter wavering as it goes
+  bionic(){const t=ac.currentTime,D=1.6,end=t+D;const vca=ac.createGain(),env=ac.createGain(),bp=ac.createBiquadFilter(),bp2=ac.createBiquadFilter();
+   bp.type='bandpass';bp.Q.value=9;bp.frequency.setValueAtTime(2300,t);bp.frequency.linearRampToValueAtTime(2900,t+.5);bp.frequency.linearRampToValueAtTime(2100,end);
+   bp2.type='peaking';bp2.frequency.value=1150;bp2.gain.value=10;bp2.Q.value=4;
+   const lfo=ac.createOscillator(),lg=ac.createGain();lfo.type='square';lfo.frequency.setValueAtTime(15,t);lfo.frequency.linearRampToValueAtTime(17,end);lg.gain.value=.5;vca.gain.value=.5;lfo.connect(lg);lg.connect(vca.gain);
+   env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(.16,t+.08);env.gain.setValueAtTime(.16,t+D*.65);env.gain.exponentialRampToValueAtTime(.0001,end);
+   const vib=ac.createOscillator(),vg=ac.createGain();vib.frequency.value=5.5;vg.gain.value=22;vib.connect(vg);
+   [[1150,'sawtooth',1],[1157,'square',.55],[2302,'sawtooth',.35]].forEach(([f,ty,g])=>{const o=ac.createOscillator(),og=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.04,t+.4);o.frequency.linearRampToValueAtTime(f*.97,end);vg.connect(o.frequency);og.gain.value=g;o.connect(og);og.connect(bp2);o.start(t);o.stop(end+.05)});
+   bp2.connect(bp);bp.connect(vca);vca.connect(env);env.connect(bus);lfo.start(t);lfo.stop(end+.05);vib.start(t);vib.stop(end+.05)},
   hum(){const t=ac.currentTime;tone(t,1.4,120,.03,'sawtooth');tone(t,1.4,240,.012);const n=noise(t,1.4,3000,.8,.02);n.v.gain.cancelScheduledValues(t);n.v.gain.setValueAtTime(0,t);n.v.gain.linearRampToValueAtTime(.02,t+.15);n.v.gain.setValueAtTime(.02,t+1.2);n.v.gain.linearRampToValueAtTime(.0001,t+1.4)}
  };
  // background piano: generated as you play, a slow progression with a wandering right hand, in a small room reverb
@@ -2033,6 +2037,6 @@ window.__wb={shipAnim,scene3D,SFX,get S(){return S},get STEPS(){return STEPS},hi
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 19 Dec, 5:55 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 19 Dec, 6:00 PM</div>
 </body>
 </html>
