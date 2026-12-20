@@ -1074,6 +1074,12 @@ function sportDial(c,o,cx,cy,R,pc,M){let s='';
  if(c.gmt)s+=`<text x="${cx}" y="${cy+R*.36}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="15" letter-spacing="2" fill="#c8342f">GMT</text>`;
  return s}
 // depth rating engraved round the caseback of a diver
+// caseback engraving: maker's name, case metal, jewels and water resistance around the top of the satin centre; reference and serial number around the bottom. The serial is fixed per watch so it never changes between visits
+const CBMAT={steel:'STAINLESS STEEL',ti:'GRADE 5 TITANIUM',yg:'18K YELLOW GOLD · 750',rg:'18K ROSE GOLD · 750',wg:'18K WHITE GOLD · 750',ag:'STERLING SILVER · 925',rh:'RHODIUM PLATED',pt:'PLATINUM · 950',bz:'CUSN8 BRONZE',dlc:'DLC COATED STEEL',cer:'CERAMIC',cerw:'CERAMIC',carb:'FORGED CARBON',ta:'TANTALUM'};
+function cbRing(c){let h=7;for(const ch of String((c.name||'')+(c.metal||'')+(c.case||'')+(c.dial||'')))h=(h*131+ch.charCodeAt(0))>>>0;const ser=String(1000000+h%8999999),ref=String(1000+(h>>>8)%8999),id='cbr'+(h%99999);
+ const top=[(c.name||'').toUpperCase(),CBMAT[c.metal]||'STAINLESS STEEL',`${c.chr?21:c.gmt||c.date?25:17} JEWELS`,c.dive&&!c.bzT?'':`WATER RESISTANT ${c.dive?100:30} M`].filter(Boolean).join('  ·  '),bot=`REF. ${ref}  ·  No ${ser.replace(/(\d)(\d{3})(\d{3})$/,'$1 $2 $3')}`;
+ const T=(t,href,fs,off)=>`<text font-family="Archivo,sans-serif" font-weight="600" font-size="${fs}" letter-spacing="1.6" fill="#fff" opacity=".42" transform="translate(.7 .9)"><textPath href="#${href}" startOffset="${off}" text-anchor="middle">${esc(t)}</textPath></text><text font-family="Archivo,sans-serif" font-weight="600" font-size="${fs}" letter-spacing="1.6" fill="#3a4046" opacity=".9"><textPath href="#${href}" startOffset="${off}" text-anchor="middle">${esc(t)}</textPath></text>`;
+ return `<defs><path id="${id}t" d="M${300-178},300A178,178 0 0 1 ${300+178},300"/><path id="${id}b" d="M${300-190},300A190,190 0 0 0 ${300+190},300"/></defs>${T(top,id+'t',top.length>58?10:11.5,'50%')}${T(bot,id+'b',12,'50%')}`}
 const wrBack=c=>{if(!c.dive||c.bzT)return '';const m=c.wr||200,ft={200:660,300:1000,600:2000,1000:3300}[m]||Math.round(m*3.28),T=(y,t,fs,ls)=>`<text x="300.7" y="${y+.9}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="${fs}" letter-spacing="${ls}" fill="#fff" opacity=".45">${t}</text><text x="300" y="${y}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="${fs}" letter-spacing="${ls}" fill="#3a4046">${t}</text>`;return T(362,'WATER RESISTANT',12,3)+T(384,`${m} M · ${ft} FT`,15,2.5)};
 // a fine watch's caseback: fluted edge, polished bevel, a plain satin centre that catches a soft reflection
 function backFace(c,o={}){const M=METAL[c.metal]||METAL.steel,mt=c.metal==='steel'?'steel':'plate';let s=`<circle cx="300" cy="300" r="248" fill="${M.g}" stroke="${M.d}" stroke-width="2"/>`;
@@ -1087,7 +1093,7 @@ function backFace(c,o={}){const M=METAL[c.metal]||METAL.steel,mt=c.metal==='stee
  s+=`<circle cx="300" cy="300" r="198" fill="${M.g}"/><circle cx="300" cy="300" r="198" fill="url(#brsh)" opacity=".35"/><circle cx="300" cy="300" r="198" fill="url(#bkSat)"/><ellipse cx="262" cy="250" rx="120" ry="95" fill="url(#bkHi)" transform="rotate(-30 262 250)"/><circle cx="300" cy="300" r="198" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/><circle cx="300" cy="300" r="196.5" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>`;
  s+=dz(f=>`<circle cx="300" cy="300" r="248" fill="${f}"/>`,mt);
  if(o.age)s+=`<circle cx="300" cy="300" r="248" fill="url(#tC)" opacity="${PK(o.age)}" pointer-events="none"/>`;
- s+=wrBack(c);{const eg=(o.engr||c.engr||'').trim();if(eg){const L=[];let cur='';eg.split(/\s+/).forEach(w=>{if((cur+' '+w).trim().length>20&&cur){L.push(cur);cur=w}else cur=(cur+' '+w).trim()});if(cur)L.push(cur);const ls=L.slice(0,3),fs=ls.length>2?26:30,y0=300-(ls.length-1)*fs*.6;
+ s+=cbRing(c)+wrBack(c);{const eg=(o.engr||c.engr||'').trim();if(eg){const L=[];let cur='';eg.split(/\s+/).forEach(w=>{if((cur+' '+w).trim().length>20&&cur){L.push(cur);cur=w}else cur=(cur+' '+w).trim()});if(cur)L.push(cur);const ls=L.slice(0,3),fs=ls.length>2?26:30,y0=300-(ls.length-1)*fs*.6;
  s+=`<g font-family="Cormorant Garamond,serif" font-style="italic" font-weight="600" font-size="${fs}" text-anchor="middle">${ls.map((t,i)=>`<text x="300.8" y="${R2(y0+i*fs*1.2+1)}" fill="#fff" opacity=".5">${esc(t)}</text><text x="300" y="${R2(y0+i*fs*1.2)}" fill="#3d4349">${esc(t)}</text>`).join('')}</g><path d="M215,${R2(y0+(ls.length-1)*fs*1.2+18)} q85,12 170,0" fill="none" stroke="#4a5157" stroke-width="1" opacity=".6"/>`}}
  return s}
 const DFONT={serif:['Cormorant Garamond,serif',700,1,3],sans:['Archivo,sans-serif',600,.82,4],deco:['"Arial Narrow","Roboto Condensed",Archivo,sans-serif',700,.95,7],didone:['Didot,"Bodoni MT","Bodoni 72",serif',700,1,2],script:['"Segoe Script","Brush Script MT","Snell Roundhand",cursive',400,.9,0],mono:['"Courier New",Courier,monospace',700,.8,2]};
@@ -2076,7 +2082,7 @@ window.__wb={shipAnim,scene3D,SFX,get S(){return S},get STEPS(){return STEPS},hi
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 20 Dec, 5:20 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 20 Dec, 5:25 PM</div>
 <button class="benchB bdB" id="benchB2" type="button" aria-label="Back to the bench">← Back to the bench</button>
 </body>
 </html>
