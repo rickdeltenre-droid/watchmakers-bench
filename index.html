@@ -12,6 +12,8 @@
 :root{color-scheme:dark;--bg:#121619;--pn:#1b2126;--pn2:#242b31;--ink:#eef0f2;--mu:#a7b0b8;--ac:#e8405a;--br:#d9ae55;--ok:#62d195;--ln:#323b43}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
+/* a game, not a document: no text highlighting from clicks and drags, except in boxes you type into */
+html,body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}img,svg{-webkit-user-drag:none}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
@@ -1993,6 +1995,6 @@ window.__wb={shipAnim,scene3D,get S(){return S},get STEPS(){return STEPS},hit,op
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 19 Dec, 5:30 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 19 Dec, 5:35 PM</div>
 </body>
 </html>
