@@ -859,15 +859,13 @@ const SFX=(()=>{let ac=null,out=null,fxG=null,ambG=null,bus=null,amb=null,on=loc
   pop(){const t=ac.currentTime;noise(t,.05,1800,3,.18);tone(t,.07,700,.04,'triangle',300)},
   press(){const t=ac.currentTime;noise(t,.06,900,2,.12);tone(t+.01,.12,180,.08,'sine',90);noise(t+.09,.03,3000,6,.06)},
   slip(){const t=ac.currentTime;noise(t,.12,2400,2,.08);tone(t,.1,900,.02,'sawtooth',500)},
-  // demagnetizer: an analog-synth style power-up. One bright resonant tone, gated on and off very fast by a square-wave LFO so it chatters, with its pitch and filter wavering as it goes
-  bionic(){const t=ac.currentTime,D=1.6,end=t+D;const vca=ac.createGain(),env=ac.createGain(),bp=ac.createBiquadFilter(),bp2=ac.createBiquadFilter();
-   bp.type='bandpass';bp.Q.value=9;bp.frequency.setValueAtTime(2300,t);bp.frequency.linearRampToValueAtTime(2900,t+.5);bp.frequency.linearRampToValueAtTime(2100,end);
-   bp2.type='peaking';bp2.frequency.value=1150;bp2.gain.value=10;bp2.Q.value=4;
-   const lfo=ac.createOscillator(),lg=ac.createGain();lfo.type='square';lfo.frequency.setValueAtTime(15,t);lfo.frequency.linearRampToValueAtTime(17,end);lg.gain.value=.5;vca.gain.value=.5;lfo.connect(lg);lg.connect(vca.gain);
-   env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(.16,t+.08);env.gain.setValueAtTime(.16,t+D*.65);env.gain.exponentialRampToValueAtTime(.0001,end);
-   const vib=ac.createOscillator(),vg=ac.createGain();vib.frequency.value=5.5;vg.gain.value=22;vib.connect(vg);
-   [[1150,'sawtooth',1],[1157,'square',.55],[2302,'sawtooth',.35]].forEach(([f,ty,g])=>{const o=ac.createOscillator(),og=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.04,t+.4);o.frequency.linearRampToValueAtTime(f*.97,end);vg.connect(o.frequency);og.gain.value=g;o.connect(og);og.connect(bp2);o.start(t);o.stop(end+.05)});
-   bp2.connect(bp);bp.connect(vca);vca.connect(env);env.connect(bus);lfo.start(t);lfo.stop(end+.05);vib.start(t);vib.stop(end+.05)},
+  // demagnetizer: an analog-synth power-up. Two pure tones (about 1 kHz, then about 2.35 kHz) chattering on and off 8 times a second, ending on a low falling hum
+  bionic(){const t=ac.currentTime,D=2.2,end=t+D;const env=ac.createGain();env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(.18,t+.05);env.gain.setValueAtTime(.18,t+1.55);env.gain.exponentialRampToValueAtTime(.0001,end);env.connect(bus);
+   const vca=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain(),sm=ac.createBiquadFilter();lfo.type='square';lfo.frequency.value=8;sm.type='lowpass';sm.frequency.value=90;lg.gain.value=.5;vca.gain.value=.5;lfo.connect(sm);sm.connect(lg);lg.connect(vca.gain);vca.connect(env);
+   const tn=(f,a,b,g)=>{const o=ac.createOscillator(),o2=ac.createOscillator(),og=ac.createGain();o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;const g2=ac.createGain();g2.gain.value=.18;og.gain.setValueAtTime(.0001,t+a);og.gain.exponentialRampToValueAtTime(g,t+a+.06);og.gain.setValueAtTime(g,t+b-.08);og.gain.exponentialRampToValueAtTime(.0001,t+b);o.connect(og);o2.connect(g2);g2.connect(og);og.connect(vca);o.start(t+a);o2.start(t+a);o.stop(t+b+.05);o2.stop(t+b+.05)};
+   tn(1012,0,.95,.9);tn(2344,.85,1.65,.6);tn(2090,1.1,1.65,.25);
+   const lo=ac.createOscillator(),lgn=ac.createGain();lo.type='sawtooth';lo.frequency.setValueAtTime(250,t+1.5);lo.frequency.exponentialRampToValueAtTime(150,end);const lf=ac.createBiquadFilter();lf.type='lowpass';lf.frequency.value=700;lgn.gain.setValueAtTime(.0001,t+1.5);lgn.gain.exponentialRampToValueAtTime(.35,t+1.6);lgn.gain.exponentialRampToValueAtTime(.0001,end);lo.connect(lf);lf.connect(lgn);lgn.connect(vca);lo.start(t+1.5);lo.stop(end+.05);
+   lfo.start(t);lfo.stop(end+.05)},
   hum(){const t=ac.currentTime;tone(t,1.4,120,.03,'sawtooth');tone(t,1.4,240,.012);const n=noise(t,1.4,3000,.8,.02);n.v.gain.cancelScheduledValues(t);n.v.gain.setValueAtTime(0,t);n.v.gain.linearRampToValueAtTime(.02,t+.15);n.v.gain.setValueAtTime(.02,t+1.2);n.v.gain.linearRampToValueAtTime(.0001,t+1.4)}
  };
  // background piano: generated as you play, a slow progression with a wandering right hand, in a small room reverb
@@ -2037,6 +2035,6 @@ window.__wb={shipAnim,scene3D,SFX,get S(){return S},get STEPS(){return STEPS},hi
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 19 Dec, 6:00 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 19 Dec, 6:05 PM</div>
 </body>
 </html>
