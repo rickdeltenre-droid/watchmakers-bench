@@ -1286,12 +1286,24 @@ const DRAW={
  rh:()=>`<path d="M470,126 L488,140 L352,262 L332,254 L340,240Z" fill="url(#steel)" stroke="#444"/>`+screw(479,133,5),
  rhs:()=>`<path d="M500,222 C512,190 498,160 486,146" fill="none" stroke="#b9c0c7" stroke-width="4"/>`+screw(500,226,6),
  stem:()=>`<rect x="40" y="295" width="82" height="10" fill="url(#steel)" stroke="#555"/>${crownSide(10,272,'#c9cfd4','#5d656c')}`,
- keyless:()=>`<path d="M392,268 L452,244 L470,258 L430,282 L420,296Z" fill="url(#steel)" stroke="#555"/>${dz(f=>`<path d="M392,268 L452,244 L470,258 L430,282 L420,296ZM398,338 L448,314 L456,326 L410,350Z" fill="${f}"/>`,'steel')}<path d="M398,338 L448,314 L456,326 L410,350Z" fill="url(#steel)" stroke="#555"/>`+wheel(448,300,13,14,{fill:'url(#steel)',st:'#555',solid:true})+wheel(478,300,15,16,{fill:'url(#steel)',st:'#555',solid:true})+`<rect x="460" y="296" width="90" height="8" fill="url(#steel)" opacity=".0"/>`,
- klSpring:()=>`<path d="${sm([[392,242],[470,232],[502,262],[494,346],[432,372],[386,340]])}" fill="url(#steel)" stroke="#555" stroke-width="2" opacity=".92"/>${dz(f=>`<path d="${sm([[392,242],[470,232],[502,262],[494,346],[432,372],[386,340]])}" fill="${f}"/>`,'steel')}<path d="M400,300 q40,-28 86,-10" fill="none" stroke="#7c848b" stroke-width="2"/>`,
+ keyless:()=>{// dial-side keyless works along the stem axis (y 300): setting lever on its post, yoke with a forked end in the clutch groove, clutch wheel and winding pinion as polished cylinders
+  const lev=sm([[402,252],[418,246],[436,250],[466,244],[478,252],[470,262],[452,264],[440,272],[436,288],[428,298],[418,294],[420,278],[408,270]]),yk=sm([[396,338],[410,330],[426,322],[440,314],[450,312],[458,314],[456,322],[446,324],[432,334],[418,346],[404,356],[394,350]]);
+  const part=(d,ex='')=>`<path d="${d}" fill="rgba(0,0,0,.32)" transform="translate(2 3)"/><path d="${d}" fill="url(#steel)" stroke="#4d555b" stroke-width="1.2"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1" transform="translate(-.6 -.8)"/>${ex}`;
+  const teeth=(x,y0,y1,dir,n)=>{let d='';const h=(y1-y0)/n;for(let k=0;k<n;k++)d+=`M${x},${R2(y0+k*h)} l${dir*4},${R2(h/2)} l${-dir*4},${R2(h/2)}`;return `<path d="${d}" fill="#9aa2a8" stroke="#4d555b" stroke-width=".7"/>`};
+  const cyl=(x0,x1,ht,id)=>`<rect x="${x0}" y="${300-ht}" width="${x1-x0}" height="${2*ht}" rx="2" fill="url(#${id})" stroke="#4d555b" stroke-width="1"/>`;
+  let r=`<defs><linearGradient id="klCy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d757b"/><stop offset=".3" stop-color="#eef1f3"/><stop offset=".55" stop-color="#a9b1b7"/><stop offset="1" stop-color="#4f575d"/></linearGradient></defs>`;
+  r+=part(lev,`<circle cx="410" cy="260" r="5.5" fill="#5d656b" stroke="#3a4146"/><circle cx="410" cy="260" r="2.2" fill="#2a2f33"/><circle cx="427" cy="292" r="3.2" fill="#c9cfd4" stroke="#4d555b"/><path d="M466,246 q6,4 4,12" fill="none" stroke="#3a4146" stroke-width="1.4"/>`);
+  r+=part(yk,`<circle cx="401" cy="347" r="5.5" fill="#5d656b" stroke="#3a4146"/><circle cx="401" cy="347" r="2.2" fill="#2a2f33"/>`);
+  r+=cyl(438,468,11,'klCy')+`<rect x="450" y="289" width="5" height="22" fill="#5a6268" opacity=".75"/>`+teeth(468,289,311,1,5)+teeth(438,290,310,-1,5);
+  r+=cyl(474,502,12,'klCy')+teeth(474,289,311,-1,5);[480,486,492,498].forEach(x=>r+=`<line x1="${x}" y1="289" x2="${x}" y2="311" stroke="#4d555b" stroke-width=".8" opacity=".7"/>`);
+  return r+dz(f=>`<path d="${lev}" fill="${f}"/><path d="${yk}" fill="${f}"/><rect x="438" y="289" width="64" height="22" fill="${f}"/>`,'steel')},
+ klSpring:()=>{// setting lever spring: a polished plate over the lever post with a detent jumper at its tip and a long spring arm bearing on the yoke
+  const pl=sm([[388,240],[430,232],[476,236],[494,250],[484,264],[462,268],[446,276],[432,292],[414,306],[398,300],[386,272]]),arm='M400,296 C392,314 396,330 410,334 C418,336 424,330 428,324';
+  return `<path d="${pl}" fill="rgba(0,0,0,.32)" transform="translate(2 3)"/><path d="${arm}" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="7" transform="translate(2 3)" stroke-linecap="round"/><path d="${arm}" fill="none" stroke="#4d555b" stroke-width="7" stroke-linecap="round"/><path d="${arm}" fill="none" stroke="#c9cfd4" stroke-width="5" stroke-linecap="round"/><path d="${pl}" fill="url(#steel)" stroke="#4d555b" stroke-width="1.4"/><path d="${pl}" fill="url(#cotes)" opacity=".35"/><path d="${pl}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1" transform="translate(-.6 -.8)"/><path d="M474,244 q14,4 12,14" fill="none" stroke="#3a4146" stroke-width="1.4"/>${dz(f=>`<path d="${pl}" fill="${f}"/><path d="${arm}" fill="none" stroke="${f}" stroke-width="7"/>`,'steel')}`},
  klS:()=>screw(418,262,6),
  cannon:()=>`<circle cx="300" cy="300" r="13" fill="url(#steel)" stroke="#444"/>${dz(f=>`<circle cx="300" cy="300" r="13" fill="${f}"/>`,'steel')}<circle cx="300" cy="300" r="5" fill="#555"/>`,
- minute:()=>wheel(348,262,28,36,{solid:true})+`<circle cx="348" cy="262" r="9" fill="url(#steel)" stroke="#555"/>`,
- hour:()=>wheel(300,300,40,48,{solid:true})+`<circle cx="300" cy="300" r="15" fill="url(#gilt)" stroke="#7a5a1e"/><circle cx="300" cy="300" r="7" fill="#333"/>`,
+ minute:()=>wheel(348,262,28,36,{solid:true,fill:'url(#giltW)'})+wheel(348,262,11,10,{fill:'url(#steel)',st:'#555',solid:true})+`<circle cx="348" cy="262" r="4" fill="#555"/>`,
+ hour:()=>wheel(300,300,40,48,{solid:true,fill:'url(#giltW)'})+`<circle cx="300" cy="300" r="15" fill="url(#gilt)" stroke="#7a5a1e"/><circle cx="300" cy="300" r="7" fill="#333"/>`,
  dial:()=>`<circle cx="303" cy="304" r="232" fill="rgba(0,0,0,.4)"/>`+cr90(dialSvg(JOB(),{patina:!S.dialClean,age:dialAge(),grime:S.dialClean?0:PK(JJ().age)})),
  hands:()=>`<circle cx="300" cy="300" r="70" fill="transparent"/>`+cr90(handsSvg(JOB(),S.time[0],S.time[1],S.time[2],{run:S.tick,tarn:!S.clean&&JJ().age>=1})),
  protector:()=>`<path d="M300,300 m-225,0 a225,225 0 1,0 450,0 a225,225 0 1,0 -450,0 M300,300 L300,60" fill="#bfe3ff" fill-opacity=".18" stroke="#cfeaff" stroke-opacity=".6" stroke-width="2"/>`,
@@ -2090,7 +2102,7 @@ window.__wb={shipAnim,scene3D,SFX,get S(){return S},get STEPS(){return STEPS},hi
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 20 Dec, 6:45 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 20 Dec, 7:05 PM</div>
 <button class="benchB bdB" id="benchB2" type="button" aria-label="Back to the bench">← Back to the bench</button>
 </body>
 </html>
