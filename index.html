@@ -1265,7 +1265,7 @@ const DRAW={
  third:()=>trainWheel(365,370,48,75,{arms:4,rot:.6,leaves:10}),
  fourth:()=>trainWheel(300,430,46,70,{arms:4,rot:.1,leaves:8}),
  escape:()=>trainWheel(250,452,26,15,{esc:true,arms:5,rot:.3}),
- barrel:()=>wheel(215,200,92,84,{arms:1,solid:true})+`<circle cx="215" cy="200" r="78" fill="url(#gilt)" stroke="#8a6a2a"/><circle cx="215" cy="200" r="70" fill="none" stroke="rgba(0,0,0,.2)"/><circle cx="215" cy="200" r="16" fill="url(#steel)"/>`,
+ barrel:()=>wheel(215,200,92,84,{arms:1,solid:true,fill:'url(#giltW)'})+`<circle cx="215" cy="200" r="78" fill="url(#giltW)" stroke="#8a6a2a"/>${[...Array(30)].map((_,k)=>`<circle cx="215" cy="200" r="${R2(21+k*1.75)}" fill="none" stroke="${k%2?'rgba(255,248,215,.22)':'rgba(120,82,20,.1)'}" stroke-width=".9"/>`).join('')}<circle cx="215" cy="200" r="74" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1.2"/><circle cx="215" cy="200" r="75.5" fill="none" stroke="rgba(255,255,255,.45)" stroke-width=".8"/><path d="M${215+73},196 a4,4 0 0 1 0,8" fill="#6d4e14"/><circle cx="215" cy="200" r="18" fill="url(#steel)" stroke="#555" stroke-width=".8"/><rect x="207" y="192" width="16" height="16" rx="1.5" fill="url(#steelW)" stroke="#4d555b" stroke-width=".8" transform="rotate(20 215 200)"/><circle cx="215" cy="200" r="3" fill="#3a4146"/>`+dz(f=>`<circle cx="215" cy="200" r="78" fill="${f}"/>`,'gilt'),
  tb:()=>bridge([[328,315],[420,348],[428,402],[356,468],[290,494],[232,486],[222,448],[270,402]])+`<text x="318" y="468" font-family="Archivo,sans-serif" font-weight="600" font-size="10" letter-spacing="1.5" fill="#d9ae55" stroke="#6e4a0c" stroke-width=".3" transform="rotate(-38 318 468)">SWISS · HC ${JJ().lvl>=8?'21':'17'}</text>`+jewel(365,370,6)+jewel(300,430,6)+jewel(250,452,5),
  bb:()=>bridge([[105,190],[150,112],[250,96],[312,148],[305,252],[240,300],[150,312],[102,268]])+`<text x="138" y="292" font-family="Archivo,sans-serif" font-weight="600" font-size="10.5" letter-spacing="2" fill="#d9ae55" stroke="#6e4a0c" stroke-width=".3">${JJ().chrono?'7':'17'} JEWELS</text>`,
  click:()=>`<path d="M300,132 L262,154 L256,166 L268,162 L304,146Z" fill="url(#steel)" stroke="#555"/>${dz(f=>`<path d="M300,132 L262,154 L256,166 L268,162 L304,146Z" fill="${f}"/>`,'steel')}<path d="M304,146 q14,14 -4,30" fill="none" stroke="#9aa2a9" stroke-width="3"/>`+screw(298,140,4),
@@ -2108,7 +2108,7 @@ window.__wb={shipAnim,scene3D,SFX,get S(){return S},get STEPS(){return STEPS},hi
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 20 Dec, 7:25 PM</div>
+<div id="ver" style="position:fixed;right:10px;bottom:6px;font:11px Archivo,sans-serif;color:#9aa3ab;opacity:.6;z-index:50;pointer-events:none">build 20 Dec, 7:35 PM</div>
 <button class="benchB bdB" id="benchB2" type="button" aria-label="Back to the bench">← Back to the bench</button>
 </body>
 </html>
