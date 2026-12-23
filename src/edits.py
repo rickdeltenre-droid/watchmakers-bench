@@ -164,3 +164,46 @@ rep("build 22 Dec, 7:45 PM","build 22 Dec, 8:40 PM")
 if 'claude:search' not in s:
     i=s.index('</title>')+8
     s=s[:i]+"\n<meta name=\"claude:search\" content=\"A watch repair simulator game. The player takes in worn vintage mechanical watches, opens the case, strips the movement, cleans, oils, rebuilds and regulates it, then hands it back. Realistic 3D watches, tools and movement parts on a green leather bench, with a watch builder, shop and parts store.\">"+s[i:]
+# ---------- the last flat views: closed pocket stopwatch, diver with its bezel off, dial on the cleaning mat ----------
+rep("function bench3D(v){sv.classList.remove('b3on');const c=JOB();if(!(v==='front'||v==='caseback')||!ok3()||c.stop||c.case==='pocket'||bezOff()||flipping)return;","""// everything the 3D watch on the bench is dressed in right now
+function benchArt(c){const ag=caseAge(),strap=c.stop?'':S.strap||'',rot=x=>c.stop?`<g transform="rotate(90 300 300)">${x}</g>`:x;
+ return {front:strapSvg(strap)+caseSvg(c,{age:ag,noBez:bezOff()}),back:strapSvg(strap)+rot(caseSvg(c,{back:true,age:ag}))+(has('caseback')?backFace(c,{age:AGE,engr:JJ().engr}):''),strap,nobez:bezOff()?1:0,mk:has('dial')&&!c.stop,hd:has('hands')?[...S.time]:null,relume:S.relume,age:ag,
+  dial:(has('dial')?dialSvg(c,{patina:!S.dialClean,age:dialAge(),grime:S.dialClean?0:PK(JJ().age)}):'')+crystalSvg(!S.polished,JJ().age,c.dive,S.polished&&!S.xNew,1)}}
+function bench3D(v){sv.classList.remove('b3on');const c=JOB();if(!(v==='front'||v==='caseback')||!ok3()||flipping)return;""")
+i=s.index(" const front=strapSvg(strap)+caseSvg(c,{age:ag}),back=strapSvg(strap)");j=s.index(" const want=v+S.jv,put=u=>")
+s=s[:i]+" const art=benchArt(c);if(S.tick&&art.hd)art.hd[2]=0;\n"+s[j:]
+rep("const k=snap3D({c,front,dial,back,strap,mk:has('dial'),hd:has('hands')?[S.time[0],S.time[1],0]:null,nosec:1,relume:S.relume,age:ag,size","const k=snap3D({c,...art,nosec:S.tick?1:0,size")
+rep(",size=Math.round(Math.min(900,Math.max(300,r.width||600))),ag=caseAge(),strap=S.strap||'';",",size=Math.round(Math.min(900,Math.max(300,r.width||600)));")
+rep("const k=h3([o.hd?o.hd.join():'',","const k=h3([o.hd?o.hd.join():'',o.nosec||0,o.nobez||0,o.only||'',o.hands||'',")
+rep("!ok3()||c.case==='pocket'||c.stop)return `<svg","!ok3())return `<svg")
+rep("hd:o.time||[10,9,30],mk:1,","hd:o.time||[10,9,c.stop?4:30],mk:c.stop?0:1,")
+# only the hands that really move stay drawn; at rest every hand is solid
+rep("(c.stop?handsSvg(c,...S.time,{run:S.tick,tarn:!S.clean&&JJ().age>=1}):`<g class=\"fl3\">","(c.stop?`<g class=\"${S.tick?'':'fl3'}\">${handsSvg(c,...S.time,{run:S.tick,tarn:!S.clean&&JJ().age>=1})}</g>`:`<g class=\"fl3\">")
+rep("+handsSvg({...c,hands:'none3'},...S.time,{run:S.tick,tarn:!S.clean&&JJ().age>=1}))","+`<g class=\"${S.tick?'':'fl3'}\">${handsSvg({...c,hands:'none3'},...S.time,{run:S.tick,tarn:!S.clean&&JJ().age>=1})}</g>`)")
+# the turn
+rep("if(cased&&!c.stop&&c.case!=='pocket'&&typeof WG","if(cased&&typeof WG")
+rep("WG.build({c,front:rev?nw:old,dial:rev?nw:old,hands:'',back:rev?old:nw,strap:S.strap,isBr","WG.build({c,...benchArt(c),hands:'',isBr")
+rep("cz:1120,R:1024,shared:true,age:ag}).then","cz:1120,R:1024,shared:true}).then")
+# pocket case: neck, crown and pusher at twelve instead of a crown at three
+rep("  const cx=c.dive?286:278;add(","""  if(pk){add(lathe([[0,0],[30,0],[30,4],[25,8],[22,14],[22,30],[26,33],[26,36],[0,36]],72).rotateX(-Math.PI/2).translate(0,252,0),mSide);const pc=crownGeo(36,20,40);pc.rotateZ(Math.PI/2);pc.translate(0,292,0);add(pc,mSide);add(lathe([[34,0],[33,3],[26,6],[0,7.5]],72).rotateX(-Math.PI/2).translate(0,302,0),mSide)}
+  const cx=c.dive?286:278;if(!pk){add(""")
+rep("translate(cx+(c.dive?30.2:26.2),0,0),metal(k,{r:.12}));","translate(cx+(c.dive?30.2:26.2),0,0),metal(k,{r:.12}))}")
+# bezel off: the bare seat with its retaining groove, and the click spring lying in it
+rep("  add(planar(lathe(bz)),mTop);","""  if(o.nobez){add(planar(lathe([[rIn,46],[rIn,58],[rIn+2,60],[rIn+7,60],[rIn+9,58],[rIn+9.5,49],[rIn+13,46],[rIn+17,46],[rIn+18,50],[rIn+20,51.5],[250,51.5],[252,50],[253,45],[262,44.5],[263,43]])),mTop);
+   const sm2=metal('steel',{r:ag?.55:.2});if(ag)sm2.color.lerp(new T3.Color('#5a3418'),.55);const P2=[];for(let i=0;i<=40;i++){const a=(200+i*3.1)*Math.PI/180,q=236+(i>34?(i-34)*1.6:0);P2.push(new T3.Vector3(q*Math.cos(a),q*Math.sin(a),54))}add(new T3.TubeGeometry(new T3.CatmullRomCurve3(P2),120,2.1,12),sm2);
+   if(ag){const cr2=new T3.MeshPhysicalMaterial({color:'#cfc8b4',roughness:.95}),g3=new T3.IcosahedronGeometry(1,1),im=new T3.InstancedMesh(g3,cr2,520),M=new T3.Matrix4(),q=new T3.Quaternion();let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let i=0;i<520;i++){const a=r()*6.283+.4*Math.sin(i),d=rIn+11+r()*r()*28,z=.5+r()*r()*2.4;q.setFromEuler(new T3.Euler(r()*6,r()*6,0));M.compose(new T3.Vector3(d*Math.cos(a),d*Math.sin(a),50.5),q,new T3.Vector3(z*1.3,z,z*.8));im.setMatrixAt(i,M);im.setColorAt(i,new T3.Color(r()<.3?'#7a4a24':r()<.4?'#8d8674':'#d6d0be'))}im.castShadow=im.receiveShadow=true;G.add(im)}}
+  else add(planar(lathe(bz)),mTop);""")
+# stopwatch hands
+rep("   if(o.hd){const[H,M,Sx]=o.hd;","""   if(o.hd&&c.stop&&!o.nosec){const[,M,Sx]=o.hd,cl=(h,r=.3)=>new T3.MeshPhysicalMaterial({color:h,roughness:tarn?.55:r,metalness:c.dial==='blk'?.1:.85,clearcoat:.5}),mn=cl(c.dial==='blk'?'#f1f3f5':'#2a48c0'),sw=c.dial==='blk'?cl('#e8405a'):mn;const L=(p,d,z,m,rot,y=0)=>put(X3(sh(p),d,.3),m,z,rot,0,y);
+    const a=-(M%30)*12*Math.PI/180,b=-Sx*6*Math.PI/180;L([[-1.6,8],[1.6,8],[1,-38],[-1,-38]],1.2,28,mn,a,88);put(lathe([[5,0],[5,3],[4,3.8],[0,3.8]],32),mn,27.6,0,0,88);L([[-.8,-224],[.8,-224],[2.6,0],[2.2,30],[-2.2,30],[-2.6,0]],1.3,36,sw,b);put(lathe([[2.4,0],[7.5,0],[7.5,2],[6.8,2.6],[2.4,2.6]],36),sw,36,0,34*Math.sin(b),-34*Math.cos(b));put(lathe([[10,0],[10,9],[8.8,10.4],[4.4,10.6],[4,9.6],[0,9.6]],44),sw,30)}
+   if(o.hd&&!c.stop){const[H,M,Sx]=o.hd;""")
+# a dial on its own, lying on the mat
+rep("  const add=(g,m,cast=true)=>{const me=new T3.Mesh(g,m);","  const solo=o.only==='dial';let hush=false;const add=(g,m,cast=true)=>{const me=new T3.Mesh(g,m);if(solo&&!hush)return me;")
+rep("  // dial, its rehaut wall, hands floating just above it\n","""  if(solo){hush=true;const Rd=c.dive?198:232;add(planar(new T3.CircleGeometry(Rd-1,140)).translate(0,0,24),new T3.MeshPhysicalMaterial({map:tDial||tTop,roughness:.55,clearcoat:.12,clearcoatRoughness:.4,...(['blk','blu','grn','gry'].includes(c.dial)?{envMapIntensity:.22,specularIntensity:.35}:{envMapIntensity:.45})}),false);add(lathe([[Rd-1,24],[Rd,23],[Rd,17],[Rd-1,16]],140),metal('yg',{r:.35}));add(new T3.CircleGeometry(Rd,100).translate(0,0,16),mSide);add(new T3.PlaneGeometry(900,900).translate(0,0,2),new T3.ShadowMaterial({opacity:.45}),false);hush=false}
+  // dial, its rehaut wall, hands floating just above it
+""")
+rep("aria-label=\"Dial on the cleaning mat\">${dialSvg(c,{patina:true,age:a,grime:PK(a)*g})}","aria-label=\"Dial on the cleaning mat\">${dialMat(c,a,PK(a)*g)}")
+rep("function benchArt(c){","""function dialMat(c,a,g){const flat=dialSvg(c,{patina:true,age:a,grime:g});if(!ok3())return flat;const img=u=>`<image href="${u}" x="0" y="0" width="600" height="600"/>`,id='dm'+S.jv,put=u=>{W3.last[id]=u;const e=document.querySelector('#dialMat');if(e&&e.dataset.k===k)e.innerHTML=img(u)};
+ const k=snap3D({c,only:'dial',front:'',dial:flat,back:'',strap:'',mk:!c.stop,relume:0,age:0,size:900,aspect:1,cz:4000,fov:8.58},u=>put(u)),u=W3.cache.get(k)||W3.last[id];return `<g id="dialMat" data-k="${k}">${u?img(u):flat}</g>`}
+function benchArt(c){""")
+rep("build 22 Dec, 8:40 PM","build 22 Dec, 8:45 PM")
